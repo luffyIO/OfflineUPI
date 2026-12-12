@@ -7,6 +7,18 @@ import kotlinx.coroutines.flow.first
 
 class AppRepository(context: Context) {
 
+    companion object {
+        // One Room instance per process — building a new AppRepository per
+        // activity (e.g. every QR scan) would leak connection pools.
+        @Volatile
+        private var instance: AppRepository? = null
+
+        fun get(context: Context): AppRepository =
+            instance ?: synchronized(this) {
+                instance ?: AppRepository(context.applicationContext).also { instance = it }
+            }
+    }
+
     private val database = Room.databaseBuilder(
         context.applicationContext,
         AppDatabase::class.java,
@@ -187,5 +199,9 @@ class AppRepository(context: Context) {
 
     suspend fun recordBankBalance(accountId: String, balance: Double) {
         bankAccountDao.updateBalance(accountId, balance, System.currentTimeMillis())
+    }
+
+    suspend fun deleteAllBankAccounts() {
+        bankAccountDao.deleteAllAccounts()
     }
 }

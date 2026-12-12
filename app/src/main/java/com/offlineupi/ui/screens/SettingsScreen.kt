@@ -173,7 +173,7 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Default.Delete,
                 title = "Clear All Data",
-                subtitle = "Delete all transactions and receipts",
+                subtitle = "Delete all transactions, groups, receipts and bank accounts",
                 onClick = { showClearDialog = true }
             )
         }
@@ -185,7 +185,7 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Default.Info,
                 title = "About Offline UPI",
-                subtitle = "v1.1.0 • 100% offline — no INTERNET permission",
+                subtitle = "v${com.offlineupi.BuildConfig.VERSION_NAME} • 100% offline — no INTERNET permission",
                 onClick = {
                     Toast.makeText(context, "All data stays on this device. Payments run over USSD *99# (voice network).", Toast.LENGTH_LONG).show()
                 }
@@ -209,7 +209,7 @@ fun SettingsScreen(
 
         // Footer
         Text(
-            text = "Offline UPI v1.0.0",
+            text = "Offline UPI v${com.offlineupi.BuildConfig.VERSION_NAME}",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
             modifier = Modifier.fillMaxWidth()
@@ -220,7 +220,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text("Clear All Data?") },
-            text = { Text("This will delete all transactions, groups, and receipts. This action cannot be undone.") },
+            text = { Text("This will delete all transactions, groups, receipts and bank accounts. This action cannot be undone.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -231,6 +231,7 @@ fun SettingsScreen(
                             repository.allGroups.first().forEach {
                                 repository.deleteGroup(it)
                             }
+                            repository.deleteAllBankAccounts()
                             receiptManager.getAllReceipts().forEach {
                                 receiptManager.deleteReceipt(it.absolutePath)
                             }

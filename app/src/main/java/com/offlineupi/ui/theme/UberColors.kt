@@ -41,3 +41,32 @@ object UberDarkColors {
     val TextSecondary = Color(0xFFB0B0B0)
     val TextTertiary = Color(0xFF808080)
 }
+
+// GenZ palette — Y2K Lilac + Hyper Pop on deep ink.
+// Light mode keeps pastel-washed surfaces so text stays readable; dark mode
+// goes true "midnight purple" with electric accents.
+object GenZColors {
+    // Accents
+    val Lilac = Color(0xFFA78BFA)        // Y2K lilac — dark-mode primary
+    val LilacDeep = Color(0xFF7C3AED)    // deeper violet — light-mode primary (AA contrast)
+    val HyperPink = Color(0xFFFF5DA2)    // hyper pop pink — error/negative
+    val ElectricMint = Color(0xFF34E4B2) // mint — success/received
+    val Sunshine = Color(0xFFFFD166)     // sunshine yellow — warning
+    val SkyBlue = Color(0xFF67C3FF)      // sky — secondary
+
+    // Light surfaces (soft washed pastels, high contrast text)
+    val LightBackground = Color(0xFFFDF7FF)
+    val LightSurface = Color(0xFFF6EEFF)
+    val LightSurfaceVariant = Color(0xFFEDE2FF)
+    val LightTextPrimary = Color(0xFF231A33)
+    val LightTextSecondary = Color(0xFF5D5474)
+    val LightTextTertiary = Color(0xFF8E85A3)
+
+    // Dark surfaces (midnight purple, not gray)
+    val DarkBackground = Color(0xFF120E1C)
+    val DarkSurface = Color(0xFF1C1629)
+    val DarkSurfaceVariant = Color(0xFF282038)
+    val DarkTextPrimary = Color(0xFFF5F1FF)
+    val DarkTextSecondary = Color(0xFFB9B0D6)
+    val DarkTextTertiary = Color(0xFF857CA3)
+}

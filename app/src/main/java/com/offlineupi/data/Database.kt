@@ -208,6 +208,9 @@ interface BankAccountDao {
 
     @Query("SELECT COUNT(*) FROM bank_accounts")
     suspend fun getAccountCount(): Int
+
+    @Query("DELETE FROM bank_accounts")
+    suspend fun deleteAllAccounts()
 }
 
 /** v1→v2: drop dead sync scaffolding (isSynced) and add the bank_accounts table. */

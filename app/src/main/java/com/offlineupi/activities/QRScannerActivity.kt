@@ -1,6 +1,7 @@
 package com.offlineupi.activities
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
@@ -11,48 +12,52 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.google.common.util.concurrent.ListenableFuture
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.offlineupi.R
+import com.offlineupi.qr.UpiQrParser
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 class QRScannerActivity : AppCompatActivity() {
-    
+
     companion object {
         private const val TAG = "QRScanner"
         private const val CAMERA_PERMISSION_REQUEST_CODE = 101
     }
-    
+
     private lateinit var viewFinder: PreviewView
     private lateinit var cameraExecutor: ExecutorService
     private var cameraProvider: ProcessCameraProvider? = null
     private var imageAnalysis: ImageAnalysis? = null
     private var isScanning = true
-    
+
+    // One scanner for the whole session — creating a client per frame wastes
+    // the native model handle and can starve the camera pipeline.
+    private val barcodeScanner by lazy { BarcodeScanning.getClient() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_qr_scanner)
-        
+
         viewFinder = findViewById(R.id.viewFinder)
         findViewById<android.view.View>(R.id.btnClose).setOnClickListener { finish() }
         cameraExecutor = Executors.newSingleThreadExecutor()
-        
+
         if (checkCameraPermission()) {
             startCamera()
         } else {
             requestCameraPermission()
         }
     }
-    
+
     private fun checkCameraPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             this, Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
     }
-    
+
     private fun requestCameraPermission() {
         ActivityCompat.requestPermissions(
             this,
@@ -60,10 +65,10 @@ class QRScannerActivity : AppCompatActivity() {
             CAMERA_PERMISSION_REQUEST_CODE
         )
     }
-    
+
     private fun startCamera() {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
-        
+
         cameraProviderFuture.addListener({
             try {
                 cameraProvider = cameraProviderFuture.get()
@@ -74,17 +79,17 @@ class QRScannerActivity : AppCompatActivity() {
             }
         }, ContextCompat.getMainExecutor(this))
     }
-    
+
     private fun bindCameraUseCases() {
         val cameraProvider = cameraProvider ?: return
-        
+
         // Preview
         val preview = Preview.Builder()
             .build()
             .also {
                 it.setSurfaceProvider(viewFinder.surfaceProvider)
             }
-        
+
         // Image analysis for QR scanning
         imageAnalysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -98,14 +103,14 @@ class QRScannerActivity : AppCompatActivity() {
                     }
                 }
             }
-        
+
         // Select back camera
         val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-        
+
         try {
             // Unbind use cases before rebinding
             cameraProvider.unbindAll()
-            
+
             // Bind use cases to camera
             cameraProvider.bindToLifecycle(
                 this, cameraSelector, preview, imageAnalysis
@@ -114,7 +119,7 @@ class QRScannerActivity : AppCompatActivity() {
             Log.e(TAG, "Use case binding failed", e)
         }
     }
-    
+
     private fun processImage(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image
         if (mediaImage != null) {
@@ -122,10 +127,8 @@ class QRScannerActivity : AppCompatActivity() {
                 mediaImage,
                 imageProxy.imageInfo.rotationDegrees
             )
-            
-            val scanner = BarcodeScanning.getClient()
-            
-            scanner.process(image)
+
+            barcodeScanner.process(image)
                 .addOnSuccessListener { barcodes ->
                     for (barcode in barcodes) {
                         if (isScanning) {
@@ -143,73 +146,45 @@ class QRScannerActivity : AppCompatActivity() {
             imageProxy.close()
         }
     }
-    
+
     private fun handleBarcode(barcode: Barcode) {
-        val value = barcode.rawValue
-        if (value != null) {
-            Log.d(TAG, "QR Code detected: $value")
-            
-            // Check if it's a UPI QR code
-            if (value.startsWith("upi://") || value.contains("@")) {
-                isScanning = false
-                parseUpiQrCode(value)
-            }
+        val value = barcode.rawValue ?: return
+        Log.d(TAG, "QR Code detected: $value")
+
+        // UpiQrParser handles both upi://pay?... URIs and bare name@bank codes
+        val payment = UpiQrParser.parse(value)
+        if (payment != null) {
+            isScanning = false
+            launchPayment(payment)
         }
     }
-    
-    private fun parseUpiQrCode(qrData: String) {
+
+    private fun launchPayment(payment: UpiQrParser.UpiPayment) {
         runOnUiThread {
-            // Parse UPI QR code parameters
-            val upiData = parseUpiData(qrData)
-            
-            Toast.makeText(this, "UPI ID found: ${upiData["pa"]}", Toast.LENGTH_SHORT).show()
-            
-            // Start payment activity with scanned data
-            val intent = android.content.Intent(this, PaymentActivity::class.java).apply {
-                putExtra("upi_id", upiData["pa"] ?: "")
-                putExtra("payee_name", upiData["pn"] ?: "")
-                putExtra("amount", upiData["am"] ?: "")
-                putExtra("remarks", upiData["tn"] ?: "")
-                putExtra("mode", upiData["mode"] ?: "")
+            Toast.makeText(
+                this,
+                "Payee found: ${payment.payeeName ?: payment.upiId}",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            val intent = Intent(this, PaymentActivity::class.java).apply {
+                putExtra("upi_id", payment.upiId)
+                putExtra("payee_name", payment.payeeName ?: "")
+                putExtra("amount", payment.amount ?: "")
+                putExtra("remarks", payment.note ?: "")
             }
             startActivity(intent)
             finish()
         }
     }
-    
-    private fun parseUpiData(upiString: String): Map<String, String> {
-        val result = mutableMapOf<String, String>()
-        
-        try {
-            // Remove upi://pay? prefix
-            val queryString = upiString.replace("upi://pay?", "")
-                .replace("upi://", "")
-            
-            // Split by &
-            val pairs = queryString.split("&")
-            
-            for (pair in pairs) {
-                val keyValue = pair.split("=", limit = 2)
-                if (keyValue.size == 2) {
-                    val key = keyValue[0]
-                    val value = java.net.URLDecoder.decode(keyValue[1], "UTF-8")
-                    result[key] = value
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error parsing UPI data", e)
-        }
-        
-        return result
-    }
-    
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        
+
         if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 startCamera()
@@ -219,7 +194,7 @@ class QRScannerActivity : AppCompatActivity() {
             }
         }
     }
-    
+
     override fun onDestroy() {
         super.onDestroy()
         cameraExecutor.shutdown()

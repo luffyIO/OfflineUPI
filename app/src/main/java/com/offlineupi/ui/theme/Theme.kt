@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -13,7 +14,8 @@ import androidx.core.view.WindowCompat
 enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     LIGHT("Light"),
-    DARK("Dark")
+    DARK("Dark"),
+    GENZ("GenZ")
 }
 
 private val LightColorScheme = lightColorScheme(
@@ -26,6 +28,9 @@ private val LightColorScheme = lightColorScheme(
     onSecondary = UberColors.White,
     secondaryContainer = UberColors.Blue.copy(alpha = 0.1f),
     onSecondaryContainer = UberColors.Blue,
+
+    tertiary = UberColors.Success,
+    onTertiary = UberColors.White,
 
     background = UberColors.Background,
     onBackground = UberColors.TextPrimary,
@@ -50,6 +55,9 @@ private val DarkColorScheme = darkColorScheme(
     secondaryContainer = UberColors.Blue.copy(alpha = 0.2f),
     onSecondaryContainer = UberColors.BlueLight,
 
+    tertiary = UberColors.Success,
+    onTertiary = UberColors.White,
+
     background = UberDarkColors.Background,
     onBackground = UberDarkColors.TextPrimary,
 
@@ -62,17 +70,76 @@ private val DarkColorScheme = darkColorScheme(
     onError = UberColors.White
 )
 
+// GenZ — Y2K lilac primary, hyper-pop accents, pastel-washed light surfaces
+private val GenZLightColorScheme = lightColorScheme(
+    primary = GenZColors.LilacDeep,
+    onPrimary = Color.White,
+    primaryContainer = GenZColors.LightSurfaceVariant,
+    onPrimaryContainer = GenZColors.LightTextPrimary,
+
+    secondary = GenZColors.SkyBlue,
+    onSecondary = Color.White,
+    secondaryContainer = GenZColors.SkyBlue.copy(alpha = 0.15f),
+    onSecondaryContainer = GenZColors.LightTextPrimary,
+
+    tertiary = GenZColors.ElectricMint,
+    onTertiary = Color.Black,
+
+    background = GenZColors.LightBackground,
+    onBackground = GenZColors.LightTextPrimary,
+
+    surface = GenZColors.LightSurface,
+    onSurface = GenZColors.LightTextPrimary,
+    surfaceVariant = GenZColors.LightSurfaceVariant,
+    onSurfaceVariant = GenZColors.LightTextSecondary,
+
+    error = GenZColors.HyperPink,
+    onError = Color.White
+)
+
+// GenZ dark — "midnight purple" surfaces with electric lilac
+private val GenZDarkColorScheme = darkColorScheme(
+    primary = GenZColors.Lilac,
+    onPrimary = Color.Black,
+    primaryContainer = GenZColors.DarkSurfaceVariant,
+    onPrimaryContainer = GenZColors.DarkTextPrimary,
+
+    secondary = GenZColors.SkyBlue,
+    onSecondary = Color.Black,
+    secondaryContainer = GenZColors.SkyBlue.copy(alpha = 0.25f),
+    onSecondaryContainer = GenZColors.DarkTextPrimary,
+
+    tertiary = GenZColors.ElectricMint,
+    onTertiary = Color.Black,
+
+    background = GenZColors.DarkBackground,
+    onBackground = GenZColors.DarkTextPrimary,
+
+    surface = GenZColors.DarkSurface,
+    onSurface = GenZColors.DarkTextPrimary,
+    surfaceVariant = GenZColors.DarkSurfaceVariant,
+    onSurfaceVariant = GenZColors.DarkTextSecondary,
+
+    error = GenZColors.HyperPink,
+    onError = Color.Black
+)
+
 @Composable
 fun UberTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
+    val systemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.SYSTEM -> systemDark
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
+        ThemeMode.GENZ -> systemDark
     }
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val colorScheme = when (themeMode) {
+        ThemeMode.GENZ -> if (systemDark) GenZDarkColorScheme else GenZLightColorScheme
+        else -> if (darkTheme) DarkColorScheme else LightColorScheme
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {

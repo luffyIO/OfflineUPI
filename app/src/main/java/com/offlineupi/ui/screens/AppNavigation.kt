@@ -244,7 +244,7 @@ fun HomeScreen(
         repository.allTransactions.collectLatest { list ->
             recentTransactions = list.take(3)
             totalSpent = list.filter { it.type == TransactionType.PAYMENT }.sumOf { it.amount }
-            totalReceived = list.filter { it.type != TransactionType.PAYMENT }.sumOf { it.amount }
+            totalReceived = list.filter { it.type == TransactionType.RECEIPT }.sumOf { it.amount }
             weekTransactions = list.filter {
                 it.timestamp > System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
             }

@@ -48,13 +48,17 @@ fun ScanScreen(
             scanner.process(image)
                 .addOnSuccessListener { barcodes ->
                     val raw = barcodes.firstOrNull()?.rawValue
-                    if (raw != null) {
-                        // Reuse PaymentActivity's parser by passing the raw payload
+                    val payment = raw?.let { com.offlineupi.qr.UpiQrParser.parse(it) }
+                    if (payment != null) {
+                        // Pre-filled fields, same entry point as the camera scanner
                         val intent = Intent(context, com.offlineupi.activities.PaymentActivity::class.java)
-                        intent.putExtra("qr_data", raw)
+                        intent.putExtra("upi_id", payment.upiId)
+                        intent.putExtra("payee_name", payment.payeeName ?: "")
+                        intent.putExtra("amount", payment.amount ?: "")
+                        intent.putExtra("remarks", payment.note ?: "")
                         context.startActivity(intent)
                     } else {
-                        Toast.makeText(context, "No QR code found in image", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "No UPI QR code found in image", Toast.LENGTH_SHORT).show()
                     }
                 }
                 .addOnFailureListener {

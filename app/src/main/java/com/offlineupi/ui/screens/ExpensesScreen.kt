@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlineupi.data.*
-import com.offlineupi.ui.theme.UberColors
 import com.offlineupi.utils.formatCurrency
 import com.offlineupi.utils.formatRelativeTime
 import kotlinx.coroutines.flow.collectLatest
@@ -48,14 +47,14 @@ fun ExpensesScreen(repository: AppRepository) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showCreateDialog = true },
-                containerColor = UberColors.Black,
-                contentColor = UberColors.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, "Create Group")
             }
         },
-        containerColor = UberColors.Background
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -67,14 +66,14 @@ fun ExpensesScreen(repository: AppRepository) {
                 text = "Expense Groups",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = UberColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(16.dp)
             )
 
             Text(
                 text = "Split bills with friends",
                 fontSize = 14.sp,
-                color = UberColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
@@ -127,6 +126,7 @@ private fun GroupDetailScreen(
     var expenses by remember { mutableStateOf(listOf<Expense>()) }
     var balances by remember { mutableStateOf(mapOf<String, Double>()) }
     var showAddExpenseDialog by remember { mutableStateOf(false) }
+    var showSettleDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(group.id) {
         repository.getExpensesForGroup(group.id).collectLatest { expenses = it }
@@ -139,7 +139,7 @@ private fun GroupDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(UberColors.Background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Top bar
         Row(
@@ -149,28 +149,23 @@ private fun GroupDetailScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = UberColors.TextPrimary)
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = group.name,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = UberColors.TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Total: ${formatCurrency(group.totalAmount)}",
                     fontSize = 14.sp,
-                    color = UberColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
             }
-            TextButton(onClick = {
-                scope.launch {
-                    repository.settleGroup(group.id)
-                    onBack()
-                }
-            }) {
-                Text("Settle", color = UberColors.Blue)
+            TextButton(onClick = { showSettleDialog = true }) {
+                Text("Settle", color = MaterialTheme.colorScheme.primary)
             }
         }
 
@@ -181,14 +176,14 @@ private fun GroupDetailScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = UberColors.Surface)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Balances",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = UberColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     balances.forEach { (person, balance) ->
@@ -198,7 +193,7 @@ private fun GroupDetailScreen(
                                 .padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = person, fontSize = 15.sp, color = UberColors.TextPrimary)
+                            Text(text = person, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                             Text(
                                 text = if (balance >= 0)
                                     "gets ${formatCurrency(balance)}"
@@ -206,7 +201,7 @@ private fun GroupDetailScreen(
                                     "owes ${formatCurrency(-balance)}",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = if (balance >= 0) UberColors.Success else UberColors.Error
+                                color = if (balance >= 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -228,19 +223,19 @@ private fun GroupDetailScreen(
                     imageVector = Icons.Default.Receipt,
                     contentDescription = null,
                     modifier = Modifier.size(64.dp),
-                    tint = UberColors.TextTertiary
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "No expenses yet",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
-                    color = UberColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
                 Text(
                     text = "Tap + to add the first expense",
                     fontSize = 14.sp,
-                    color = UberColors.TextTertiary,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -254,7 +249,7 @@ private fun GroupDetailScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = UberColors.Surface)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Row(
                             modifier = Modifier
@@ -268,19 +263,19 @@ private fun GroupDetailScreen(
                                     text = expense.description,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = UberColors.TextPrimary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Paid by ${expense.paidBy} • ${formatRelativeTime(expense.timestamp)}",
                                     fontSize = 12.sp,
-                                    color = UberColors.TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                             Text(
                                 text = formatCurrency(expense.amount),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = UberColors.TextPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -315,11 +310,37 @@ private fun GroupDetailScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(24.dp),
-            containerColor = UberColors.Black,
-            contentColor = UberColors.White
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ) {
             Icon(Icons.Default.Add, "Add Expense")
         }
+    }
+
+    if (showSettleDialog) {
+        AlertDialog(
+            onDismissRequest = { showSettleDialog = false },
+            title = { Text("Settle up \"${group.name}\"?") },
+            text = { Text("The group will be marked as settled and moved out of your active groups. This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            repository.settleGroup(group.id)
+                            showSettleDialog = false
+                            onBack()
+                        }
+                    }
+                ) {
+                    Text("Settle", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSettleDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -341,7 +362,7 @@ private fun GroupCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = UberColors.Surface
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         onClick = onClick
     ) {
@@ -358,13 +379,13 @@ private fun GroupCard(
                         text = group.name,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = UberColors.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     if (group.description.isNotBlank()) {
                         Text(
                             text = group.description,
                             fontSize = 14.sp,
-                            color = UberColors.TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                             maxLines = 1
                         )
                     }
@@ -374,7 +395,7 @@ private fun GroupCard(
                     text = formatCurrency(total),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = UberColors.TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -383,7 +404,7 @@ private fun GroupCard(
             Text(
                 text = "Created ${formatRelativeTime(group.createdAt)}",
                 fontSize = 12.sp,
-                color = UberColors.TextTertiary
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
             )
         }
     }
@@ -494,7 +515,7 @@ private fun AddExpenseDialog(
                 Text(
                     text = "Everyone listed (including the payer) is split equally",
                     fontSize = 12.sp,
-                    color = UberColors.TextTertiary,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -540,7 +561,7 @@ private fun EmptyGroupsState() {
             imageVector = Icons.Default.Group,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = UberColors.TextTertiary
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -549,7 +570,7 @@ private fun EmptyGroupsState() {
             text = "No expense groups",
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
-            color = UberColors.TextSecondary
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -557,7 +578,7 @@ private fun EmptyGroupsState() {
         Text(
             text = "Create a group to split bills with friends",
             fontSize = 14.sp,
-            color = UberColors.TextTertiary,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
             modifier = Modifier.padding(horizontal = 32.dp)
         )
 
@@ -566,7 +587,7 @@ private fun EmptyGroupsState() {
         Text(
             text = "Tap + to create a group",
             fontSize = 14.sp,
-            color = UberColors.Blue
+            color = MaterialTheme.colorScheme.primary
         )
     }
 }
