@@ -1,33 +1,34 @@
 package com.offlineupi.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Uber-inspired color scheme
+// Uber-inspired color scheme (Default Theme)
 object UberColors {
     // Primary - Uber Black
     val Black = Color(0xFF000000)
     val White = Color(0xFFFFFFFF)
-    
+
     // Accent - Uber Blue
     val Blue = Color(0xFF276EF1)
     val BlueLight = Color(0xFF5B9AF5)
     val BlueDark = Color(0xFF1E54C5)
-    
+
     // Backgrounds
     val Background = Color(0xFFFFFFFF)
     val Surface = Color(0xFFF6F6F6)
     val SurfaceVariant = Color(0xFFEEEEEE)
-    
+
     // Text
     val TextPrimary = Color(0xFF000000)
     val TextSecondary = Color(0xFF545454)
     val TextTertiary = Color(0xFF8C8C8C)
-    
+
     // Status
     val Success = Color(0xFF05944F)
     val Error = Color(0xFFE11900)
     val Warning = Color(0xFFFFAD1F)
-    
+
     // Dividers
     val Divider = Color(0xFFE2E2E2)
 }
@@ -42,40 +43,80 @@ object UberDarkColors {
     val TextTertiary = Color(0xFF808080)
 }
 
-// GenZ palette — full dopamine maximalism: hot pink, lilac, aqua, buttercup,
-// and chrome gradients. Light mode = frosted pastel wash, dark mode = neon glow.
+/**
+ * GenZ Palette & Styling Tokens — Inspired by Fave (Pine Labs), Instagram Story aesthetics,
+ * and dopamine maximalism.
+ *
+ * Features:
+ * - Electric Fave Magenta (`#FF0055`) & Vibrant Violet (`#7000FF`)
+ * - Neon Lime / Emerald Cashback Pop (`#00E676` / `#A3FF12`)
+ * - Electric Cyan & Cyber Aqua (`#00D2FF` / `#00D9C8`)
+ * - Vibrant Gradient Brushes for Hero Buttons, Cashback Badges, and QR Frames
+ * - Glassmorphic Dark & Frosted Light Surfaces
+ */
 object GenZColors {
-    // Primary gradient stops — we pick the first for Material3 primary
-    val HotPink = Color(0xFFFF3BA5)       // dopamine hot pink (Instagram Story era)
-    val Lilac = Color(0xFFA78BFA)         // Y2K lilac
-    val Aqua = Color(0xFF00D9C8)          // cyber aqua
-    val Buttercup = Color(0xFFFFD166)     // warm yellow
-    val DeepLavender = Color(0xFF7C3AED)  // deep violet for contrast
+    // Fave-Inspired Primary Palette
+    val FaveMagenta = Color(0xFFFF0055)    // Electric signature magenta
+    val FavePurple = Color(0xFF7000FF)     // Vibrant deep violet
+    val HotPink = Color(0xFFFF3BA5)        // Dopamine hot pink
+    val Lilac = Color(0xFFA78BFA)          // Soft Y2K lilac
+    val Aqua = Color(0xFF00D9C8)           // Cyber aqua
+    val FaveCyan = Color(0xFF00D2FF)       // Electric Cyan
+    val Buttercup = Color(0xFFFFD166)      // Warm yellow
+    val DeepLavender = Color(0xFF7C3AED)   // Deep violet for high contrast
 
-    // Error / warning / success - more saturated for GenZ pop
-    val HyperPink = Color(0xFFFF5DA2)     // error / negative
-    val Sunshine = Color(0xFFFFC75C)      // warning
-    val ElectricMint = Color(0xFF34E4B2)  // success / received
+    // Rewards & Cashback Accents (Fave style pop)
+    val NeonLime = Color(0xFFA3FF12)       // Dopamine Cashback Green
+    val NeonEmerald = Color(0xFF00E676)    // Rewards Received Green
+    val CashbackGold = Color(0xFFFFB800)   // Gold Coins / Points
 
-    // Secondary / tertiary
-    val SkyBlue = Color(0xFF67C3FF)       // secondary
-    val Lavender = Color(0xFFCAA9FF)      // tertiary accent
+    // Status Colors — Saturated GenZ Pop
+    val HyperPink = Color(0xFFFF2A6D)      // Error / Cancelled
+    val Sunshine = Color(0xFFFFC75C)       // Warning / Pending
+    val ElectricMint = Color(0xFF05FFA1)   // Success / Completed
 
-    // Light mode: frosted pastel gradient surfaces
-    // Using soft gradients that work with light/dark status bar
-    val LightBackground = Color(0xFFFDF7FF)         // frosted pastel
-    val LightSurface = Color(0xFFF6EEFF)            // slightly deeper frosted
-    val LightSurfaceVariant = Color(0xFFEDE2FF)     // gradient stop 2
-    val LightTextPrimary = Color(0xFF231A33)        // deep lavender for readability
-    val LightTextSecondary = Color(0xFF5D5474)
-    val LightTextTertiary = Color(0xFF8E85A3)
+    // Secondary & Tertiary
+    val SkyBlue = Color(0xFF00C8FF)        // Secondary accent
+    val Lavender = Color(0xFFCAA9FF)       // Tertiary accent
 
-    // Dark mode: neon glow on midnight purple
-    // Deep purple base lets vivid primaries pop
-    val DarkBackground = Color(0xFF120A1C)          // almost black purple
-    val DarkSurface = Color(0xFF1C1629)             // deep gray-purple
-    val DarkSurfaceVariant = Color(0xFF282038)      // gradient stop 2
-    val DarkTextPrimary = Color(0xFFFFF0FF)         // frosted white with hint of pink
-    val DarkTextSecondary = Color(0xFFD8D1FF)
-    val DarkTextTertiary = Color(0xFFA89FCC)
+    // Fave Gradient Brushes for GenZ UI Elements
+    val PrimaryGradient = Brush.horizontalGradient(
+        colors = listOf(FaveMagenta, FavePurple)
+    )
+
+    val RewardsGradient = Brush.horizontalGradient(
+        colors = listOf(NeonLime, FaveCyan)
+    )
+
+    val CashbackBadgeGradient = Brush.horizontalGradient(
+        colors = listOf(Color(0xFFFF007A), Color(0xFF9E00FF))
+    )
+
+    val QrBorderGradient = Brush.linearGradient(
+        colors = listOf(FaveMagenta, FaveCyan, NeonLime)
+    )
+
+    val GlassCardGradientLight = Brush.verticalGradient(
+        colors = listOf(Color(0x99FFFFFF), Color(0x66F3E8FF))
+    )
+
+    val GlassCardGradientDark = Brush.verticalGradient(
+        colors = listOf(Color(0xCC1F1235), Color(0x99130A24))
+    )
+
+    // Light Mode Surfaces — Frosted Lavender & Pink Wash
+    val LightBackground = Color(0xFFFAF5FF)        // Soft pastel wash
+    val LightSurface = Color(0xFFF3E8FF)           // Slightly deeper lavender
+    val LightSurfaceVariant = Color(0xFFE9D5FF)    // Card variant
+    val LightTextPrimary = Color(0xFF1E0E34)       // Deep purple text for high contrast
+    val LightTextSecondary = Color(0xFF5C4775)     // Secondary purple-tinted text
+    val LightTextTertiary = Color(0xFF8E7AA6)      // Muted purple text
+
+    // Dark Mode Surfaces — Sleek Fave Midnight Violet with Neon Highlights
+    val DarkBackground = Color(0xFF0D0714)         // Fave midnight base
+    val DarkSurface = Color(0xFF170E24)            // Rich dark purple surface
+    val DarkSurfaceVariant = Color(0xFF241638)     // Card / container surface
+    val DarkTextPrimary = Color(0xFFFFF0FA)        // Frosted white with pink tint
+    val DarkTextSecondary = Color(0xFFD4C4E8)      // Light lilac secondary text
+    val DarkTextTertiary = Color(0xFF9B87B5)       // Muted lilac text
 }

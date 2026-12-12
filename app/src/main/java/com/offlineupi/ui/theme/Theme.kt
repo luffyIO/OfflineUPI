@@ -70,20 +70,23 @@ private val DarkColorScheme = darkColorScheme(
     onError = UberColors.White
 )
 
-// GenZ — full dopamine maximalism: hot pink primary, cyber aqua accents,
-// frosted gradient surfaces with glass-like translucency.
+/**
+ * GenZ Theme — Fave-inspired dopamine maximalism:
+ * Fave Magenta primary, Neon Lime for rewards, Cyber Aqua accents,
+ * gradient-powered cashback badges, and glass-card surfaces.
+ */
 private val GenZLightColorScheme = lightColorScheme(
-    primary = GenZColors.HotPink,
+    primary = GenZColors.FaveMagenta,
     onPrimary = Color.White,
-    primaryContainer = GenZColors.Lavender,
-    onPrimaryContainer = GenZColors.LightTextPrimary,
+    primaryContainer = GenZColors.FavePurple,
+    onPrimaryContainer = Color.White,
 
-    secondary = GenZColors.Aqua,
+    secondary = GenZColors.FaveCyan,
     onSecondary = Color.Black,
-    secondaryContainer = GenZColors.Aqua.copy(alpha = 0.15f),
-    onSecondaryContainer = GenZColors.LightTextPrimary,
+    secondaryContainer = GenZColors.FaveCyan.copy(alpha = 0.15f),
+    onSecondaryContainer = GenZColors.FaveCyan,
 
-    tertiary = GenZColors.Buttercup,
+    tertiary = GenZColors.NeonLime,
     onTertiary = Color.Black,
 
     background = GenZColors.LightBackground,
@@ -94,23 +97,35 @@ private val GenZLightColorScheme = lightColorScheme(
     surfaceVariant = GenZColors.LightSurfaceVariant,
     onSurfaceVariant = GenZColors.LightTextSecondary,
 
+    // Fave-inspired error & success
     error = GenZColors.HyperPink,
-    onError = Color.Black
+    onError = Color.White,
+
+    // Inverse for high-contrast elements
+    inverseOnSurface = Color(0xFFFFFFFF),
+    inverseSurface = Color(0xFF231A33),
+
+    // Outline uses gradient accent colors
+    outline = GenZColors.FavePurple.copy(alpha = 0.5f),
+    outlineVariant = GenZColors.Lavender.copy(alpha = 0.3f)
 )
 
-// GenZ dark — neon glow on midnight purple with frosted text
+/**
+ * GenZ Dark Theme — Midnight violet base with electric neon glows,
+ * matching Fave's sleek dark aesthetic with vibrant reward highlights.
+ */
 private val GenZDarkColorScheme = darkColorScheme(
-    primary = GenZColors.HotPink,
-    onPrimary = Color.Black,
-    primaryContainer = GenZColors.DarkSurfaceVariant,
-    onPrimaryContainer = GenZColors.DarkTextPrimary,
+    primary = GenZColors.FaveMagenta,
+    onPrimary = Color.White,
+    primaryContainer = GenZColors.FavePurple,
+    onPrimaryContainer = GenZColors.NeonLime,
 
     secondary = GenZColors.SkyBlue,
     onSecondary = Color.Black,
-    secondaryContainer = GenZColors.SkyBlue.copy(alpha = 0.25f),
-    onSecondaryContainer = GenZColors.DarkTextPrimary,
+    secondaryContainer = GenZColors.SkyBlue.copy(alpha = 0.3f),
+    onSecondaryContainer = Color.Black,
 
-    tertiary = GenZColors.ElectricMint,
+    tertiary = GenZColors.NeonEmerald,
     onTertiary = Color.Black,
 
     background = GenZColors.DarkBackground,
@@ -121,8 +136,16 @@ private val GenZDarkColorScheme = darkColorScheme(
     surfaceVariant = GenZColors.DarkSurfaceVariant,
     onSurfaceVariant = GenZColors.DarkTextSecondary,
 
+    // Fave-styled error & inverse
     error = GenZColors.HyperPink,
-    onError = Color.Black
+    onError = Color.Black,
+
+    inverseOnSurface = Color(0xFF1E0E34),
+    inverseSurface = Color(0xFFE9D5FF),
+
+    // Glow outline for dark mode
+    outline = GenZColors.FaveMagenta.copy(alpha = 0.7f),
+    outlineVariant = GenZColors.FaveCyan.copy(alpha = 0.5f)
 )
 
 @Composable
