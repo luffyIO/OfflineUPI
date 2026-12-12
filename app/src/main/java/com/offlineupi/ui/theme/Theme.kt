@@ -70,19 +70,20 @@ private val DarkColorScheme = darkColorScheme(
     onError = UberColors.White
 )
 
-// GenZ — Y2K lilac primary, hyper-pop accents, pastel-washed light surfaces
+// GenZ — full dopamine maximalism: hot pink primary, cyber aqua accents,
+// frosted gradient surfaces with glass-like translucency.
 private val GenZLightColorScheme = lightColorScheme(
-    primary = GenZColors.LilacDeep,
+    primary = GenZColors.HotPink,
     onPrimary = Color.White,
-    primaryContainer = GenZColors.LightSurfaceVariant,
+    primaryContainer = GenZColors.Lavender,
     onPrimaryContainer = GenZColors.LightTextPrimary,
 
-    secondary = GenZColors.SkyBlue,
-    onSecondary = Color.White,
-    secondaryContainer = GenZColors.SkyBlue.copy(alpha = 0.15f),
+    secondary = GenZColors.Aqua,
+    onSecondary = Color.Black,
+    secondaryContainer = GenZColors.Aqua.copy(alpha = 0.15f),
     onSecondaryContainer = GenZColors.LightTextPrimary,
 
-    tertiary = GenZColors.ElectricMint,
+    tertiary = GenZColors.Buttercup,
     onTertiary = Color.Black,
 
     background = GenZColors.LightBackground,
@@ -94,12 +95,12 @@ private val GenZLightColorScheme = lightColorScheme(
     onSurfaceVariant = GenZColors.LightTextSecondary,
 
     error = GenZColors.HyperPink,
-    onError = Color.White
+    onError = Color.Black
 )
 
-// GenZ dark — "midnight purple" surfaces with electric lilac
+// GenZ dark — neon glow on midnight purple with frosted text
 private val GenZDarkColorScheme = darkColorScheme(
-    primary = GenZColors.Lilac,
+    primary = GenZColors.HotPink,
     onPrimary = Color.Black,
     primaryContainer = GenZColors.DarkSurfaceVariant,
     onPrimaryContainer = GenZColors.DarkTextPrimary,

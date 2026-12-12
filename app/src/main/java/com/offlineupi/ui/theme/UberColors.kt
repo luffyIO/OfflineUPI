@@ -42,31 +42,40 @@ object UberDarkColors {
     val TextTertiary = Color(0xFF808080)
 }
 
-// GenZ palette — Y2K Lilac + Hyper Pop on deep ink.
-// Light mode keeps pastel-washed surfaces so text stays readable; dark mode
-// goes true "midnight purple" with electric accents.
+// GenZ palette — full dopamine maximalism: hot pink, lilac, aqua, buttercup,
+// and chrome gradients. Light mode = frosted pastel wash, dark mode = neon glow.
 object GenZColors {
-    // Accents
-    val Lilac = Color(0xFFA78BFA)        // Y2K lilac — dark-mode primary
-    val LilacDeep = Color(0xFF7C3AED)    // deeper violet — light-mode primary (AA contrast)
-    val HyperPink = Color(0xFFFF5DA2)    // hyper pop pink — error/negative
-    val ElectricMint = Color(0xFF34E4B2) // mint — success/received
-    val Sunshine = Color(0xFFFFD166)     // sunshine yellow — warning
-    val SkyBlue = Color(0xFF67C3FF)      // sky — secondary
+    // Primary gradient stops — we pick the first for Material3 primary
+    val HotPink = Color(0xFFFF3BA5)       // dopamine hot pink (Instagram Story era)
+    val Lilac = Color(0xFFA78BFA)         // Y2K lilac
+    val Aqua = Color(0xFF00D9C8)          // cyber aqua
+    val Buttercup = Color(0xFFFFD166)     // warm yellow
+    val DeepLavender = Color(0xFF7C3AED)  // deep violet for contrast
 
-    // Light surfaces (soft washed pastels, high contrast text)
-    val LightBackground = Color(0xFFFDF7FF)
-    val LightSurface = Color(0xFFF6EEFF)
-    val LightSurfaceVariant = Color(0xFFEDE2FF)
-    val LightTextPrimary = Color(0xFF231A33)
+    // Error / warning / success - more saturated for GenZ pop
+    val HyperPink = Color(0xFFFF5DA2)     // error / negative
+    val Sunshine = Color(0xFFFFC75C)      // warning
+    val ElectricMint = Color(0xFF34E4B2)  // success / received
+
+    // Secondary / tertiary
+    val SkyBlue = Color(0xFF67C3FF)       // secondary
+    val Lavender = Color(0xFFCAA9FF)      // tertiary accent
+
+    // Light mode: frosted pastel gradient surfaces
+    // Using soft gradients that work with light/dark status bar
+    val LightBackground = Color(0xFFFDF7FF)         // frosted pastel
+    val LightSurface = Color(0xFFF6EEFF)            // slightly deeper frosted
+    val LightSurfaceVariant = Color(0xFFEDE2FF)     // gradient stop 2
+    val LightTextPrimary = Color(0xFF231A33)        // deep lavender for readability
     val LightTextSecondary = Color(0xFF5D5474)
     val LightTextTertiary = Color(0xFF8E85A3)
 
-    // Dark surfaces (midnight purple, not gray)
-    val DarkBackground = Color(0xFF120E1C)
-    val DarkSurface = Color(0xFF1C1629)
-    val DarkSurfaceVariant = Color(0xFF282038)
-    val DarkTextPrimary = Color(0xFFF5F1FF)
-    val DarkTextSecondary = Color(0xFFB9B0D6)
-    val DarkTextTertiary = Color(0xFF857CA3)
+    // Dark mode: neon glow on midnight purple
+    // Deep purple base lets vivid primaries pop
+    val DarkBackground = Color(0xFF120A1C)          // almost black purple
+    val DarkSurface = Color(0xFF1C1629)             // deep gray-purple
+    val DarkSurfaceVariant = Color(0xFF282038)      // gradient stop 2
+    val DarkTextPrimary = Color(0xFFFFF0FF)         // frosted white with hint of pink
+    val DarkTextSecondary = Color(0xFFD8D1FF)
+    val DarkTextTertiary = Color(0xFFA89FCC)
 }
