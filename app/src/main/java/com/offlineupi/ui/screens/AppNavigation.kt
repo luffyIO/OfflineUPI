@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +40,7 @@ import com.offlineupi.data.TransactionType
 import com.offlineupi.receipt.ReceiptManager
 import com.offlineupi.ui.theme.ThemeMode
 import com.offlineupi.ui.theme.UberColors
+import com.offlineupi.ui.theme.GenZColors
 import com.offlineupi.utils.formatCompact
 import com.offlineupi.utils.formatCurrency
 import com.offlineupi.utils.formatRelativeTime
@@ -184,41 +187,53 @@ fun BottomNavigationBar(navController: NavHostController) {
     val currentRoute = navBackStackEntry?.destination?.route
     val accent = MaterialTheme.colorScheme.primary
 
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 8.dp,
+        shadowElevation = 16.dp,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
-        items.forEach { screen ->
-            val selected = currentRoute == screen.route
+        NavigationBar(
+            containerColor = Color.Transparent,
+            tonalElevation = 0.dp
+        ) {
+            items.forEach { screen ->
+                val selected = currentRoute == screen.route
 
-            NavigationBarItem(
-                icon = {
-                    Icon(
-                        imageVector = if (selected) screen.iconFilled else screen.iconOutlined,
-                        contentDescription = screen.title
-                    )
-                },
-                label = { Text(screen.title) },
-                selected = selected,
-                onClick = {
-                    if (currentRoute != screen.route) {
-                        navController.navigate(screen.route) {
-                            popUpTo(navController.graph.startDestinationId) {
-                                saveState = true
+                NavigationBarItem(
+                    icon = {
+                        Icon(
+                            imageVector = if (selected) screen.iconFilled else screen.iconOutlined,
+                            contentDescription = screen.title
+                        )
+                    },
+                    label = {
+                        Text(
+                            screen.title,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    selected = selected,
+                    onClick = {
+                        if (currentRoute != screen.route) {
+                            navController.navigate(screen.route) {
+                                popUpTo(navController.graph.startDestinationId) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
-                    }
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = accent,
-                    selectedTextColor = accent,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    indicatorColor = accent.copy(alpha = 0.1f)
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = accent,
+                        selectedTextColor = accent,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        indicatorColor = accent.copy(alpha = 0.15f)
+                    )
                 )
-            )
+            }
         }
     }
 }
@@ -582,50 +597,62 @@ fun BalanceCard(
     totalReceived: Double,
     hidden: Boolean
 ) {
-    val accent = MaterialTheme.colorScheme.primary
-    val onAccent = MaterialTheme.colorScheme.onPrimary
-    val cardBg = MaterialTheme.colorScheme.surface
+    val gradientColors = listOf(GenZColors.FaveMagenta, GenZColors.FavePurple)
 
     Card(
         modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors()
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Net Balance",
-                    fontSize = 15.sp,
-                    color = onSurfaceColor()
-                )
-                // Sent / received mini-stats
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MiniStat(
-                        label = "Sent",
-                        amount = if (hidden) "••••" else formatCurrency(totalSpent),
-                        color = UberColors.Error
+        Box(modifier = Modifier) {
+            // Top gradient accent bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(
+                        brush = Brush.horizontalGradient(colors = gradientColors)
                     )
-                    MiniStat(
-                        label = "Received",
-                        amount = if (hidden) "••••" else formatCurrency(totalReceived),
-                        color = UberColors.Success
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = if (hidden) "••••••" else formatCurrency(netBalance),
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold,
-                color = accent
             )
+
+            Column(modifier = Modifier.padding(24.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Net Balance",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    // Sent / received pills
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MiniStatPill(
+                            label = "Sent",
+                            amount = if (hidden) "••••" else formatCurrency(totalSpent),
+                            color = GenZColors.HyperPink
+                        )
+                        MiniStatPill(
+                            label = "Received",
+                            amount = if (hidden) "••••" else formatCurrency(totalReceived),
+                            color = GenZColors.ElectricMint
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = if (hidden) "••••••" else formatCurrency(netBalance),
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }
@@ -641,6 +668,29 @@ private fun MiniStat(label: String, amount: String, color: Color) {
     }
 }
 
+/** Fave-style pill stat for balance card sub-entries */
+@Composable
+private fun MiniStatPill(label: String, amount: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = label, fontSize = 11.sp, color = onSurfaceColor())
+        Box(
+            modifier = Modifier
+                .background(
+                    color = color.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(30.dp)
+                )
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = amount,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = color
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActionButton(
@@ -653,30 +703,37 @@ fun ActionButton(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.height(100.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        modifier = modifier
+            .height(108.dp)
+            .border(
+                width = 2.dp,
+                brush = Brush.horizontalGradient(
+                    colors = listOf(color, color.copy(alpha = 0.5f))
+                ),
+                shape = RoundedCornerShape(20.dp)
+            ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(color.copy(alpha = 0.15f)),
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
@@ -685,7 +742,7 @@ fun ActionButton(
             Text(
                 text = title,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
