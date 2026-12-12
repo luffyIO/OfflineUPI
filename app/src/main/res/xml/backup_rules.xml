@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Full backup content (API < 31).
+  security_prefs.xml holds the PIN hash and salt — must never leave the device.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="."/>
+    <include domain="database" path="."/>
+    <exclude domain="sharedpref" path="security_prefs.xml"/>
+</full-backup-content>

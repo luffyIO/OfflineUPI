@@ -1,0 +1,311 @@
+package com.offlineupi.ui.screens
+
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
+import com.offlineupi.data.AppRepository
+import com.offlineupi.receipt.ReceiptManager
+import com.offlineupi.ui.theme.ThemeMode
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+@Composable
+fun SettingsScreen(
+    receiptManager: ReceiptManager,
+    repository: AppRepository,
+    appState: AppState
+) {
+    val context = LocalContext.current
+    var showClearDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+    ) {
+        // Header
+        Text(
+            text = "Settings",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Appearance Section
+        SettingsSection(title = "Appearance") {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "Theme",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = appState.themeMode == mode,
+                            onClick = { appState.onThemeModeChange(mode) },
+                            label = { Text(mode.label) },
+                            leadingIcon = if (appState.themeMode == mode) {
+                                { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(16.dp)) }
+                            } else null
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Privacy Section
+        SettingsSection(title = "Privacy") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        appState.onHideBalancesChange(!appState.hideBalances)
+                    }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = if (appState.hideBalances) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Hide balances",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Mask amounts on Home and History",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+                Switch(
+                    checked = appState.hideBalances,
+                    onCheckedChange = { appState.onHideBalancesChange(it) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Receipts Section
+        SettingsSection(title = "Receipts") {
+            SettingsItem(
+                icon = Icons.Default.Receipt,
+                title = "View Saved Receipts",
+                subtitle = "PDF receipts of your transactions",
+                onClick = {
+                    val receipts = receiptManager.getAllReceipts()
+                    if (receipts.isEmpty()) {
+                        Toast.makeText(context, "No receipts saved", Toast.LENGTH_SHORT).show()
+                    } else {
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    receipts.first()
+                                )
+                                setDataAndType(uri, "application/pdf")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Cannot open PDF viewer", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Data Section
+        SettingsSection(title = "Data") {
+            SettingsItem(
+                icon = Icons.Default.Delete,
+                title = "Clear All Data",
+                subtitle = "Delete all transactions and receipts",
+                onClick = { showClearDialog = true }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // About Section
+        SettingsSection(title = "About") {
+            SettingsItem(
+                icon = Icons.Default.Info,
+                title = "About Offline UPI",
+                subtitle = "Version 1.0.0 • Powered by NPCI",
+                onClick = {
+                    Toast.makeText(context, "Works offline using USSD *99#", Toast.LENGTH_LONG).show()
+                }
+            )
+
+            SettingsItem(
+                icon = Icons.Default.Share,
+                title = "Tell friends about Offline UPI",
+                subtitle = "Share this app with others",
+                onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "Check out Offline UPI - Pay anyone without internet using USSD *99#")
+                    }
+                    context.startActivity(Intent.createChooser(intent, "Share"))
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Footer
+        Text(
+            text = "Offline UPI v1.0.0",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Clear All Data?") },
+            text = { Text("This will delete all transactions, groups, and receipts. This action cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            repository.allTransactions.first().forEach {
+                                repository.deleteTransaction(it)
+                            }
+                            repository.allGroups.first().forEach {
+                                repository.deleteGroup(it)
+                            }
+                            receiptManager.getAllReceipts().forEach {
+                                receiptManager.deleteReceipt(it.absolutePath)
+                            }
+                        }
+                        Toast.makeText(context, "Data cleared", Toast.LENGTH_SHORT).show()
+                        showClearDialog = false
+                    }
+                ) {
+                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SettingsSection(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Column {
+        Text(
+            text = title.uppercase(),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Card(
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SettingsItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(16.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.size(24.dp)
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+        }
+
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}

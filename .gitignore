@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# Local configuration — never commit
+local.properties
+
+# Build logs
+*.log
+
+# Keystores — never commit signing material
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Android / misc
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+Thumbs.db
+
+# APK outputs (build artifacts)
+*.apk
+*.aab
