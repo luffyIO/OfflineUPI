@@ -1,339 +1,88 @@
-# Offline UPI - Gen-Z Edition 🚀💎
+# Offline UPI
 
 <p align="center">
-  <img src="docs/app-icon.png" alt="Offline UPI" width="120"/>
+  <b>Pay anyone, anywhere — even with zero internet.</b><br>
+  An offline-first UPI payments app for Android built on NPCI's *99# USSD service.
 </p>
 
 <p align="center">
-  <b>The Ultimate Offline Payment Experience</b><br>
-  No Internet? No Problem! Pay anywhere, anytime using USSD *99#
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Android-7.0%2B-brightgreen" alt="Android 7.0+">
-  <img src="https://img.shields.io/badge/Kotlin-1.9-blue" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Compose-1.5-purple" alt="Jetpack Compose">
-  <img src="https://img.shields.io/badge/Material-3-pink" alt="Material 3">
-  <img src="https://img.shields.io/badge/Offline-USSD-orange" alt="Offline USSD">
+  <img src="https://img.shields.io/badge/Android-7.0%2B-brightgreen" alt="Android 7.0+"/>
+  <img src="https://img.shields.io/badge/Kotlin-1.9-blue" alt="Kotlin 1.9"/>
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.02-purple" alt="Compose"/>
+  <img src="https://img.shields.io/badge/Material-3-pink" alt="Material 3"/>
 </p>
 
 ---
 
-## ✨ What's New in Gen-Z Edition
+## What it does
 
-### 🎨 **Visual Revolution**
-- **Glassmorphism UI** - Frosted glass cards with depth
-- **Neon Aesthetics** - Cyan, Pink & Purple gradients
-- **Dark Mode First** - Eye-friendly, battery-saving design
-- **Micro-animations** - Smooth 60fps transitions
-- **Glowing Effects** - Animated text & button glows
+Most UPI apps fail the moment your data connection drops — metro rides, basement parking,
+crowded markets, rural highways. This app dials **`*99#`** (NPCI's USSD channel, which runs
+over the cellular voice network) so payments go through with **no mobile data at all**, and
+falls back to standard UPI intent / QR flows when you're online.
 
-### 🚀 **Supercharged Features**
+## Features
 
-#### 🔐 **Biometric Security**
-- Fingerprint authentication
-- Face unlock support
-- Encrypted transaction signing
-- Fraud pattern detection
+### Payments
+- **USSD *99# payments** — send money, check balance, no internet required
+- **UPI intent payments** — deep-link into any installed UPI app when online
+- **QR scanning** — live camera (ML Kit) *and* pick-from-gallery decode
+- **Quick-amount chips** — one-tap ₹100 / ₹200 / ₹500 / ₹1000
+- **Pay again** — repeat a recent payee (UPI ID + amount + remarks pre-filled) in one tap
 
-#### 🎙️ **Voice Commands**
-- "Pay 500 to mom"
-- "Check my balance"
-- "Emergency payment"
-- Multi-language support (Hindi, English)
+### History & receipts
+- **Searchable history** — filter by payee, remarks, or UPI ID
+- **Filter chips** — All / Payments / Received / Failed, with colored status badges
+- **Date-grouped list** — Today / Yesterday / dd MMM headers
+- **Transaction detail sheet** — full metadata for any payment
+- **PDF receipts** — generated per transaction, shareable via system share sheet
 
-#### 📄 **Cryptographic Receipts**
-- QR-coded receipts
-- PDF generation
-- Offline verification
-- Tamper-proof signatures
+### Insights & UI
+- **Weekly spending chart** — 7-day bar chart with Indian-compact totals (₹12.3L / ₹1.2Cr)
+- **Indian currency formatting** — proper lakh/crore grouping (₹1,23,456) everywhere
+- **Privacy mode** — one tap hides every balance and amount (eye icon or Settings)
+- **Theme picker** — System / Light / Dark, applied live and persisted
+- **Expense splitting** — groups, equal splits, per-person "gets / owes" balances, settle-up
 
-#### 🚨 **Emergency Mode**
-- One-tap panic button
-- Trusted contacts
-- Fast payments (no auth)
-- SOS notifications
+## Security
 
-#### 💰 **Split Bills**
-- Equal splits
-- Percentage splits
-- Custom shares
-- Offline tracking
+| Layer | Implementation |
+|---|---|
+| Transaction signing | AndroidKeyStore AES-256-GCM |
+| App PIN | PBKDF2WithHmacSHA256, 120k iterations |
+| Fraud screening | Velocity + amount + new-recipient heuristics before initiation |
+| Cloud backup | Security prefs excluded from auto-backup & device transfer |
+| Permissions | Least-privilege: only CALL_PHONE, CAMERA, READ_PHONE_STATE |
 
----
+## Honest limitations
 
-## 🏗️ Architecture
+- **Status reflects initiation, not settlement.** A transaction marked *pending/success*
+  means the USSD session or UPI intent fired — there is no NPCI callback confirming the
+  money actually moved. Receipts document what you *sent*.
+- Voice commands, emergency SOS, and biometric unlock exist as classes in the codebase
+  but are **not wired into the UI yet** (deliberately — see `voice/`, `EmergencyPaymentManager`).
+- Debug builds only so far; release signing + R8 minification are untested.
+- Not affiliated with NPCI. *99# requires an active SIM with a UPI-enabled bank account.
 
-```
-📦 offline-upi-app
-├── 🎨 UI Layer (Jetpack Compose)
-│   ├── Theme (Neon Colors + Glassmorphism)
-│   ├── Components (Animated Buttons, Cards)
-│   └── Screens (Dashboard, Scanner, Payment)
-│
-├── 🔒 Security Layer
-│   ├── BiometricManager (Auth)
-│   ├── SecurityManager (Encryption)
-│   └── FraudDetector (Pattern Analysis)
-│
-├── 🎤 Voice Layer
-│   ├── VoiceCommandProcessor (Speech-to-Text)
-│   ├── CommandParser (NLP)
-│   └── TextToSpeech (Feedback)
-│
-├── 💾 Data Layer
-│   ├── Models (User, Transaction, Receipt)
-│   ├── ReceiptGenerator (PDF + QR)
-│   ├── SplitBillManager (Group payments)
-│   └── EmergencyManager (Quick payments)
-│
-└── 📞 USSD Layer
-    ├── USSDHelper (*99# dialer)
-    ├── TransactionQueue (Offline sync)
-    └── NetworkDetector (Smart routing)
-```
+## Build it
 
----
-
-## 🎯 Key Features
-
-### 1. **Offline USSD Payments** 📱
-```
-*99# - Main Menu
-*99*1*1# - Send Money (UPI ID)
-*99*1*2# - Send Money (Mobile)
-*99*3# - Check Balance
-*99*7# - Change UPI PIN
-```
-
-### 2. **QR Code Scanner** 📷
-- **Scan**: Extract UPI ID from merchant QR
-- **Generate**: Create payment QR codes
-- **Verify**: Offline receipt validation
-
-### 3. **Voice Commands** 🗣️
-```kotlin
-"Send 500 rupees to Rahul"
-"Check balance"
-"Emergency payment 1000"
-"Split dinner bill"
-```
-
-### 4. **Security** 🔒
-- **Biometric**: Fingerprint/Face ID
-- **PIN**: 4-6 digit secure PIN
-- **Encryption**: AES-256 for data
-- **Fraud Detection**: ML-based patterns
-
-### 5. **Receipts** 📄
-- **PDF**: Shareable receipts
-- **QR Code**: Verify authenticity
-- **Signature**: Cryptographic signing
-- **History**: Complete transaction log
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Android 7.0 (API 24) or higher
-- Active SIM with UPI-enabled bank
-- Android Studio Hedgehog or later
-- JDK 17+
-
-### Installation
-
-1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/offline-upi.git
-cd offline-upi
-```
-
-2. **Open in Android Studio**
-   - File → Open → Select project folder
-   - Let Gradle sync complete
-
-3. **Build the APK**
-```bash
+git clone https://github.com/luffyIO/OfflineUPI.git
+cd OfflineUPI
 ./gradlew assembleDebug
-```
-
-4. **Install on device**
-```bash
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
----
+**Requirements:** Android 7.0+ device, JDK 17, Android SDK 34, Android Studio Hedgehog or newer.
 
-## 🎨 Design System
+**Local setup:** `local.properties` is auto-created by Android Studio with your SDK path
+(kept out of version control).
 
-### Colors
-```kotlin
-// Neon Palette
-val NeonCyan = Color(0xFF00F5FF)      // Primary
-val NeonPink = Color(0xFFFF00FF)      // Secondary
-val NeonPurple = Color(0xFFB24CFF)    // Tertiary
-val NeonGreen = Color(0xFF39FF14)     // Success
-val NeonOrange = Color(0xFFFF6B35)    // Warning
+## Tech stack
 
-// Dark Theme
-val DarkBackground = Color(0xFF0A0A0F)
-val DarkSurface = Color(0xFF12121A)
-val GlassWhite = Color(0x20FFFFFF)
-```
+Kotlin 1.9 · Jetpack Compose (Material 3) · Room 2.6 · Navigation Compose ·
+CameraX + ML Kit barcode · iText7 PDFs · AndroidKeyStore · coroutines/Flow
 
-### Typography
-- **Display**: Space Grotesk (Bold, Headings)
-- **Body**: Inter (Readable, Content)
-- **Titles**: Outfit (Medium, Labels)
+## License
 
-### Components
-- `GlassmorphismCard` - Frosted glass containers
-- `NeonButton` - Gradient animated buttons
-- `GlowingText` - Animated neon text
-- `ShimmerLoading` - Skeleton loading states
-
----
-
-## 🔧 Configuration
-
-### Enable Biometric
-```kotlin
-securityManager.authenticateWithBiometric(
-    activity = this,
-    onSuccess = { /* Proceed */ },
-    onError = { /* Handle error */ }
-)
-```
-
-### Add Emergency Contact
-```kotlin
-val contact = EmergencyContact(
-    name = "Mom",
-    mobileNumber = "+91XXXXXXXXXX",
-    isTrusted = true,
-    maxEmergencyAmount = 5000.0
-)
-emergencyManager.addEmergencyContact(contact)
-```
-
-### Create Split Bill
-```kotlin
-splitBillManager.createEqualSplit(
-    title = "Dinner",
-    totalAmount = 2400.0,
-    participantNames = listOf("Rahul", "Priya", "Amit")
-)
-```
-
----
-
-## 🛡️ Security Features
-
-### Fraud Detection
-- **Velocity Check**: Max 10 transactions/hour
-- **Amount Pattern**: Unusual amount detection
-- **Recipient Analysis**: New recipient alerts
-- **Time-Based**: Unusual hour warnings
-
-### Encryption
-- **Data**: AES-256-GCM
-- **Signatures**: HMAC-SHA256
-- **Keys**: Android Keystore
-- **PIN**: PBKDF2 hashing
-
----
-
-## 📱 Screenshots
-
-<p align="center">
-  <img src="docs/screenshot-dashboard.png" width="200" alt="Dashboard"/>
-  <img src="docs/screenshot-payment.png" width="200" alt="Payment"/>
-  <img src="docs/screenshot-receipt.png" width="200" alt="Receipt"/>
-  <img src="docs/screenshot-split.png" width="200" alt="Split Bill"/>
-</p>
-
----
-
-## 🌐 Supported Languages
-
-- 🇮🇳 English
-- 🇮🇳 हिंदी (Hindi)
-- 🇮🇳 தமிழ் (Tamil)
-- 🇮🇳 తెలుగు (Telugu)
-- 🇮🇳 मराठी (Marathi)
-- 🇮🇳 বাংলা (Bengali)
-- 🇮🇳 ગુજરાતી (Gujarati)
-- 🇮🇳 ಕನ್ನಡ (Kannada)
-- 🇮🇳 മലയാളം (Malayalam)
-- 🇮🇳 ਪੰਜਾਬੀ (Punjabi)
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Development Setup
-```bash
-# Install dependencies
-./gradlew dependencies
-
-# Run tests
-./gradlew test
-
-# Check code style
-./gradlew ktlintCheck
-```
-
----
-
-## 📄 License
-
-```
-Copyright 2024 Offline UPI Team
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
-
----
-
-## 🙏 Acknowledgments
-
-- **NPCI** - *99# USSD Service
-- **Material Design 3** - Design system
-- **Jetpack Compose** - UI framework
-- **ML Kit** - QR scanning
-- **BouncyCastle** - Cryptography
-
----
-
-## 📞 Support
-
-Having issues? We're here to help!
-
-- 📧 Email: support@offlineupi.app
-- 💬 Discord: [Join our server](https://discord.gg/offlineupi)
-- 🐦 Twitter: [@OfflineUPI](https://twitter.com/OfflineUPI)
-- 📱 WhatsApp: +91-XXXXXXXXXX
-
----
-
-<p align="center">
-  <b>Made with 💜 for India's Digital Payment Revolution</b><br>
-  <i>No Internet, No Problem!</i>
-</p>
-
-<p align="center">
-  ⭐ Star us on GitHub if you find this useful!
-</p>
+Apache License 2.0 — see [LICENSE](LICENSE).
