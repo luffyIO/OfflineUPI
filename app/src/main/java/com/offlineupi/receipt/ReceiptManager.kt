@@ -6,20 +6,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Environment
 import androidx.core.content.FileProvider
-import com.itextpdf.kernel.pdf.PdfDocument
-import com.itextpdf.kernel.pdf.PdfWriter
-import com.itextpdf.layout.Document
-import com.itextpdf.layout.element.Paragraph
-import com.itextpdf.layout.element.Table
-import com.itextpdf.layout.properties.TextAlignment
 import com.offlineupi.data.Transaction
 import com.offlineupi.utils.formatCurrency
 import com.offlineupi.utils.formatDate
 import java.io.File
-import java.util.*
 
 class ReceiptManager(private val context: Context) {
 
@@ -35,93 +29,14 @@ class ReceiptManager(private val context: Context) {
         val error: String? = null
     )
 
-    // Generate PDF receipt
+    // Generate bitmap receipt (replaced PDF to save ~10MB)
     fun generateReceipt(transaction: Transaction): ReceiptResult {
         return try {
-            val fileName = "Receipt_${transaction.id.take(8)}_${System.currentTimeMillis()}.pdf"
+            val fileName = "Receipt_${transaction.id.take(8)}_${System.currentTimeMillis()}.png"
             val filePath = File(receiptsDir, fileName).absolutePath
 
-            val pdfWriter = PdfWriter(filePath)
-            val pdfDocument = PdfDocument(pdfWriter)
-            val document = Document(pdfDocument)
-
-            // Header
-            document.add(
-                Paragraph("PAYMENT RECEIPT")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setFontSize(24f)
-                    .setBold()
-            )
-
-            document.add(
-                Paragraph("Offline UPI")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setFontSize(12f)
-                    .setItalic()
-            )
-
-            document.add(Paragraph(""))
-
-            // Transaction Details
-            val table = Table(floatArrayOf(200f, 300f))
-
-            table.addCell("Transaction ID:").setBold()
-            table.addCell(transaction.id.take(12).uppercase())
-
-            table.addCell("Date:").setBold()
-            table.addCell(formatDate(transaction.timestamp))
-
-            table.addCell("Recipient:").setBold()
-            table.addCell(transaction.recipientName)
-
-            table.addCell("UPI ID/Phone:").setBold()
-            table.addCell(transaction.recipientUpiId ?: transaction.recipientMobile ?: "N/A")
-
-            table.addCell("Payment Method:").setBold()
-            table.addCell(transaction.paymentMode.name.replace("_", " "))
-
-            table.addCell("Status:").setBold()
-            table.addCell(transaction.status.name)
-
-            document.add(table)
-
-            document.add(Paragraph(""))
-
-            // Amount
-            document.add(
-                Paragraph("Amount: ${formatCurrency(transaction.amount)}")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setFontSize(20f)
-                    .setBold()
-            )
-
-            // Notes
-            if (transaction.remarks.isNotBlank()) {
-                document.add(Paragraph(""))
-                document.add(
-                    Paragraph("Notes: ${transaction.remarks}")
-                        .setItalic()
-                )
-            }
-
-            document.add(Paragraph(""))
-
-            // Footer
-            document.add(
-                Paragraph("Thank you for using Offline UPI")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setFontSize(10f)
-            )
-
-            document.add(
-                Paragraph("This is a computer-generated receipt")
-                    .setTextAlignment(TextAlignment.CENTER)
-                    .setFontSize(8f)
-                    .setItalic()
-            )
-
-            document.close()
-            pdfDocument.close()
+            val bitmap = generateReceiptBitmap(transaction)
+            bitmap.saveToFile(filePath)
 
             ReceiptResult(true, filePath)
         } catch (e: Exception) {
@@ -129,7 +44,93 @@ class ReceiptManager(private val context: Context) {
         }
     }
 
-    // Share receipt
+    /** Generate simple bitmap receipt for sharing - lightweight alternative to PDF */
+    fun generateReceiptBitmap(transaction: Transaction): Bitmap {
+        val width = 800
+        val height = 1200
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // Gradient background
+        val gradient = android.graphics.LinearGradient(
+            0f, 0f, 0f, height.toFloat(),
+            intArrayOf(
+                Color.parseColor("#FAF5FF"),
+                Color.parseColor("#F3E8FF")
+            ),
+            null, android.graphics.Shader.TileMode.CLAMP
+        )
+        val paintBg = Paint().apply { shader = gradient }
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paintBg)
+
+        var y = 60f
+        val textPaint = Paint().apply {
+            color = Color.BLACK
+            textSize = 36f
+            isAntiAlias = true
+        }
+
+        val titlePaint = Paint().apply {
+            color = Color.parseColor("#FF0055") // Fave Magenta
+            textSize = 42f
+            isFakeBoldText = true
+            isAntiAlias = true
+        }
+
+        val labelPaint = Paint().apply {
+            color = Color.parseColor("#6543A1")
+            textSize = 28f
+            isAntiAlias = true
+        }
+
+        // Title
+        canvas.drawText("PAYMENT RECEIPT", (width - 400) / 2f, y, titlePaint)
+        y += 60f
+
+        canvas.drawText("Offline UPI", (width - 100) / 2f, y, textPaint)
+        y += 80f
+
+        // Details
+        canvas.drawText("Transaction ID: ${transaction.id.take(12).uppercase()}", 50f, y, labelPaint)
+        y += 50f
+
+        canvas.drawText("Date: ${formatDate(transaction.timestamp)}", 50f, y, labelPaint)
+        y += 50f
+
+        canvas.drawText("Recipient: ${transaction.recipientName}", 50f, y, labelPaint)
+        y += 50f
+
+        canvas.drawText("UPI ID: ${transaction.recipientUpiId ?: "N/A"}", 50f, y, labelPaint)
+        y += 50f
+
+        canvas.drawText("Amount:", 50f, y, labelPaint)
+        y += 40f
+        canvas.drawText(formatCurrency(transaction.amount), 50f, y, titlePaint)
+        y += 60f
+
+        if (transaction.remarks.isNotBlank()) {
+            canvas.drawText("Notes: ${transaction.remarks}", 50f, y, labelPaint)
+            y += 50f
+        }
+
+        // Footer
+        y = height - 100f
+        canvas.drawText("Thank you for using Offline UPI", (width - 350) / 2f, y, textPaint)
+
+        return bitmap
+    }
+
+    /** Extension to save bitmap to file */
+    private fun Bitmap.saveToFile(filePath: String) {
+        val file = File(filePath)
+        file.parentFile?.mkdirs()
+        val outputStream = java.io.FileOutputStream(file)
+        compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+        outputStream.flush()
+        outputStream.close()
+    }
+
+    // Share receipt (PNG image)
     fun shareReceipt(filePath: String) {
         try {
             val file = File(filePath)
@@ -140,7 +141,7 @@ class ReceiptManager(private val context: Context) {
             )
 
             val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/pdf"
+                type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, "Payment Receipt")
                 putExtra(Intent.EXTRA_TEXT, "Here is your payment receipt from Offline UPI")
@@ -156,9 +157,9 @@ class ReceiptManager(private val context: Context) {
         }
     }
 
-    // Get all receipts
+    // Get all receipts (now PNG images)
     fun getAllReceipts(): List<File> {
-        return receiptsDir.listFiles()?.filter { it.extension == "pdf" } ?: emptyList()
+        return receiptsDir.listFiles()?.filter { it.extension == "png" } ?: emptyList()
     }
 
     // Delete receipt
@@ -168,54 +169,5 @@ class ReceiptManager(private val context: Context) {
         } catch (e: Exception) {
             false
         }
-    }
-
-    // Generate simple bitmap receipt for sharing
-    fun generateReceiptBitmap(transaction: Transaction): Bitmap {
-        val width = 800
-        val height = 1000
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        // White background
-        canvas.drawColor(Color.WHITE)
-
-        val paint = Paint().apply {
-            color = Color.BLACK
-            textSize = 40f
-            isFakeBoldText = true
-        }
-
-        var y = 80f
-
-        // Title
-        canvas.drawText("PAYMENT RECEIPT", 250f, y, paint)
-        y += 60f
-
-        paint.textSize = 30f
-        paint.isFakeBoldText = false
-        canvas.drawText("Offline UPI", 320f, y, paint)
-        y += 80f
-
-        paint.textSize = 24f
-        canvas.drawText("Transaction ID: ${transaction.id.take(12).uppercase()}", 50f, y, paint)
-        y += 50f
-
-        canvas.drawText("Date: ${formatDate(transaction.timestamp)}", 50f, y, paint)
-        y += 50f
-
-        canvas.drawText("Recipient: ${transaction.recipientName}", 50f, y, paint)
-        y += 50f
-
-        canvas.drawText("UPI ID: ${transaction.recipientUpiId ?: transaction.recipientMobile ?: "N/A"}", 50f, y, paint)
-        y += 80f
-
-        // Amount
-        paint.textSize = 50f
-        paint.isFakeBoldText = true
-        paint.color = Color.parseColor("#276EF1") // Uber blue
-        canvas.drawText(formatCurrency(transaction.amount), 50f, y, paint)
-
-        return bitmap
     }
 }

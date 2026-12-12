@@ -1,7 +1,7 @@
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
-
+#
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
@@ -20,43 +20,22 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# - keep itextpdf 7 core library & dependencies
--keep class com.itextpdf.** { *; }
--keep class com.itextpdf.kernel.** { *; }
--keep class com.itextpdf.layout.** { *; }
--keep class com.itextpdf.io.** { *; }
--keep class com.itextpdf.forms.** { *; }
--keep class com.itextpdf.commons.** { *; }
--keep class com.itextpdf.bouncycastle.** { *; }
--keep class com.itextpdf.bouncycastlefips.** { *; }
--keep class com.itextpdf.commons.bouncycastle.connector.** { *; }
--keep class com.itextpdf.kernel.pdf.** { *; }
--keep class com.itextpdf.kernel.geom.** { *; }
--keep class com.itextpdf.kernel.pdf.navigation.** { *; }
+# Keep Room entities for serialization (Gson/Room reflection)
+-keep class com.offlineupi.data.Transaction { *; }
+-keep class com.offlineupi.data.SecuritySettings { *; }
+-keep class com.offlineupi.data.EmergencyContact { *; }
+-keep class com.offlineupi.data.TransactionType { *; }
+-keep class com.offlineupi.data.TransactionStatus { *; }
+-keep class com.offlineupi.data.PaymentMode { *; }
 
-# - keep java.awt classes used by itextpdf (for Android compatibility)
--keep class java.awt.** { *; }
--keep class javax.imageio.** { *; }
+# Keep DAO interfaces for Room
+-keep class com.offlineupi.data.TransactionDao { *; }
+-keep class com.offlineupi.data.SecuritySettingsDao { *; }
+-keep class com.offlineupi.data.EmergencyContactDao { *; }
 
-# - keep jackson databind library used by itextpdf
--keep class com.fasterxml.jackson.** { *; }
--keep class com.fasterxml.jackson.core.** { *; }
--keep class com.fasterxml.jackson.databind.** { *; }
-
-# - keep SLF4J logger classes
--keep class org.slf4j.** { *; }
--keep class org.slf4j.impl.** { *; }
--keep class ch.** { *; }
--keep class org.lognet_backport.util.slf4j.** { *; }
-
-# Keep all public classes for reflection
--keep public class com.offlineupi.** { *; }
-
-# Allow access to internal members
--keepclassmembers class * {
-    @androidx.annotation.* <methods>;
-    @androidx.annotation.* <fields>;
-}
+# Keep repository for DI
+-keep class com.offlineupi.data.AppRepository { *; }
+-keep class com.offlineupi.data.Database { *; }
 
 # Keep enum classes
 -keepclassmembers enum * {
@@ -81,3 +60,55 @@
     java.lang.Object writeReplace();
     java.lang.Object readResolve();
 }
+
+# Allow access to internal members
+-keepclassmembers class * {
+    @androidx.annotation.* <methods>;
+    @androidx.annotation.* <fields>;
+}
+
+# R8 optimization rules
+# Shrink more aggressively
+-assumenosideeffects class kotlin.collections.List {
+    public static boolean isReadOnly*;
+}
+
+# Keep ML Kit native libraries - only what we use
+-keep class com.google.mlkit.vision.barcode.** { *; }
+-keep class com.google.mlkit.vision.barcode.BarcodeScanner { *; }
+-keep class com.google.mlkit.vision.barcode.BarcodeScanning { *; }
+
+# Keep CameraX libraries - only core
+-keep class androidx.camera.core.** { *; }
+-keep class androidx.camera.lifecycle.** { *; }
+-keep class androidx.camera.view.** { *; }
+
+# Keep Room database classes
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.room.Dao { *; }
+-keep class androidx.room.** { *; }
+
+# Keep Activity classes with Android components
+-keep @androidx.appcompat.app.AppCompatActivity class * { *; }
+-keep @androidx.fragment.app.Fragment class * { *; }
+
+# Keep Compose generated classes
+-keep class * extends androidx.compose.runtime.CompositionLocal
+-keep class * extends androidx.compose.runtime.ProvisionedCompositionLocal
+-keep class * extends androidx.compose.runtime.CompositionLocalRef
+
+# Keep SQLCipher classes (if re-added)
+-keep class net.sqlcipher.** { *; }
+-keep class net.sqlcipher.database.** { *; }
+
+# Remove itextpdf completely if not used
+-assumenosideeffects class com.itextpdf.kernel.pdf.PdfDocument { }
+-assumenosideeffects class com.itextpdf.layout.Document { }
+
+# Keep only what we actually use - bitmap generation doesn't need itextpdf
+-dontnote com.itextpdf.**
+-dontwarn com.itextpdf.**
+
+# Keep Kotlin coroutines
+-keep class kotlinx.coroutines.** { *; }
+-keep class kotlin.coroutines.** { *; }

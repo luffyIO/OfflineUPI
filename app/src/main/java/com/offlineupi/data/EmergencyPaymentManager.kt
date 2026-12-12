@@ -77,8 +77,7 @@ class EmergencyPaymentManager(private val context: Context) {
         // Check for suspicious activity
         val suspiciousCheck = securityManager.isTransactionSuspicious(
             amount = amount,
-            recipient = "EMERGENCY",
-            isOffline = true
+            recipient = "EMERGENCY"
         )
         
         if (suspiciousCheck.isSuspicious && suspiciousCheck.riskScore > 0.8f) {
@@ -93,8 +92,7 @@ class EmergencyPaymentManager(private val context: Context) {
     
     fun initiateEmergencyPayment(
         contact: EmergencyContact,
-        amount: Double,
-        reason: String = "Emergency"
+        amount: Double
     ): EmergencyPaymentResult {
         val checkResult = canMakeEmergencyPayment(amount)
         

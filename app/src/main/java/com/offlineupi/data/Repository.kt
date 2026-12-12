@@ -19,13 +19,7 @@ class AppRepository(context: Context) {
             }
     }
 
-    private val database = Room.databaseBuilder(
-        context.applicationContext,
-        AppDatabase::class.java,
-        "offline_upi.db"
-    )
-        .addMigrations(MIGRATION_1_2)
-        .build()
+    private val database = AppDatabase.getInstance(context)
 
     private val transactionDao = database.transactionDao()
     private val expenseGroupDao = database.expenseGroupDao()

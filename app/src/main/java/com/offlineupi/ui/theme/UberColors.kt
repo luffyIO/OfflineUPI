@@ -48,29 +48,29 @@ object UberDarkColors {
  * and dopamine maximalism.
  *
  * Features:
- * - Electric Fave Magenta (`#FF0055`) & Vibrant Violet (`#7000FF`)
- * - Neon Lime / Emerald Cashback Pop (`#00E676` / `#A3FF12`)
- * - Electric Cyan & Cyber Aqua (`#00D2FF` / `#00D9C8`)
+ * - Electric Fave Magenta (#FF0055) & Vibrant Violet (#7000FF)
+ * - Neon Lime / Emerald Cashback Pop (#00E676 / #A3FF12)
+ * - Electric Cyan & Cyber Aqua (#00D2FF / #00D9C8)
  * - Vibrant Gradient Brushes for Hero Buttons, Cashback Badges, and QR Frames
  * - Glassmorphic Dark & Frosted Light Surfaces
  */
 object GenZColors {
-    // Fave-Inspired Primary Palette
-    val FaveMagenta = Color(0xFFFF0055)    // Electric signature magenta
+    // Fave-Inspired Primary Palette - Electric Magenta & Violet
+    val FaveMagenta = Color(0xFFFF0055)    // Signature electric magenta
     val FavePurple = Color(0xFF7000FF)     // Vibrant deep violet
-    val HotPink = Color(0xFFFF3BA5)        // Dopamine hot pink
+    val HotPink = Color(0xFFFF3BA5)        // Dopamine hot pink accent
     val Lilac = Color(0xFFA78BFA)          // Soft Y2K lilac
     val Aqua = Color(0xFF00D9C8)           // Cyber aqua
-    val FaveCyan = Color(0xFF00D2FF)       // Electric Cyan
+    val FaveCyan = Color(0xFF00D2FF)       // Electric cyan
     val Buttercup = Color(0xFFFFD166)      // Warm yellow
     val DeepLavender = Color(0xFF7C3AED)   // Deep violet for high contrast
 
     // Rewards & Cashback Accents (Fave style pop)
-    val NeonLime = Color(0xFFA3FF12)       // Dopamine Cashback Green
-    val NeonEmerald = Color(0xFF00E676)    // Rewards Received Green
-    val CashbackGold = Color(0xFFFFB800)   // Gold Coins / Points
+    val NeonLime = Color(0xFFA3FF12)       // Dopamine cashback green
+    val NeonEmerald = Color(0xFF00E676)    // Rewards received green
+    val CashbackGold = Color(0xFFFFB800)   // Gold coins / points
 
-    // Status Colors — Saturated GenZ Pop
+    // Status Colors - Saturated GenZ Pop
     val HyperPink = Color(0xFFFF2A6D)      // Error / Cancelled
     val Sunshine = Color(0xFFFFC75C)       // Warning / Pending
     val ElectricMint = Color(0xFF05FFA1)   // Success / Completed
@@ -104,19 +104,34 @@ object GenZColors {
         colors = listOf(Color(0xCC1F1235), Color(0x99130A24))
     )
 
-    // Light Mode Surfaces — Frosted Lavender & Pink Wash
+    // Light Mode Surfaces - Frosted Lavender & Pink Wash
     val LightBackground = Color(0xFFFAF5FF)        // Soft pastel wash
     val LightSurface = Color(0xFFF3E8FF)           // Slightly deeper lavender
     val LightSurfaceVariant = Color(0xFFE9D5FF)    // Card variant
     val LightTextPrimary = Color(0xFF1E0E34)       // Deep purple text for high contrast
     val LightTextSecondary = Color(0xFF5C4775)     // Secondary purple-tinted text
-    val LightTextTertiary = Color(0xFF8E7AA6)      // Muted purple text
+    val LightTextTertiary = Color(0xFF8E7AA6)    // Muted purple text
 
-    // Dark Mode Surfaces — Sleek Fave Midnight Violet with Neon Highlights
+    // Dark Mode Surfaces - Sleek Fave Midnight Violet with Neon Highlights
     val DarkBackground = Color(0xFF0D0714)         // Fave midnight base
     val DarkSurface = Color(0xFF170E24)            // Rich dark purple surface
     val DarkSurfaceVariant = Color(0xFF241638)     // Card / container surface
     val DarkTextPrimary = Color(0xFFFFF0FA)        // Frosted white with pink tint
     val DarkTextSecondary = Color(0xFFD4C4E8)      // Light lilac secondary text
     val DarkTextTertiary = Color(0xFF9B87B5)       // Muted lilac text
+
+    // Fave-inspired gradient for buttons and accents
+    val FaveGradient = Brush.horizontalGradient(
+        colors = listOf(FaveMagenta, FavePurple)
+    )
+
+    // Neon glow effect for dark mode highlights
+    val NeonGlow = Brush.radialGradient(
+        center = androidx.compose.ui.geometry.Offset.Zero,
+        radius = 0f,
+        colors = listOf(
+            FaveMagenta.copy(alpha = 0.6f),
+            Color.Transparent
+        )
+    )
 }

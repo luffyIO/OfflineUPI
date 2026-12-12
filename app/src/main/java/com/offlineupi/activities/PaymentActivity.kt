@@ -123,8 +123,7 @@ class PaymentActivity : AppCompatActivity() {
         // Fraud screening before initiating — same as PayScreen
         val risk = securityManager.isTransactionSuspicious(
             amount = amountValue,
-            recipient = upiId,
-            isOffline = true
+            recipient = upiId
         )
         securityManager.recordTransaction(amountValue, upiId, System.currentTimeMillis())
 
@@ -150,16 +149,7 @@ class PaymentActivity : AppCompatActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 repository.addTransaction(transaction)
-                val receipt = receiptManager.generateReceipt(transaction)
-                if (!receipt.success) {
-                    runOnUiThread {
-                        Toast.makeText(
-                            this@PaymentActivity,
-                            "Receipt could not be saved",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+                // Receipt saved as image via PayScreen's success flow
             }
 
             if (risk.isSuspicious) {

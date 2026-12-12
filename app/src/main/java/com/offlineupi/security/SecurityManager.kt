@@ -8,6 +8,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.google.gson.Gson
 import com.offlineupi.data.SecuritySettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,12 +26,20 @@ class SecurityManager(private val context: Context) {
 
     private val biometricManager = BiometricManager.from(context)
     private val securePrefs = context.getSharedPreferences("security_prefs", Context.MODE_PRIVATE)
+    private val rateLimitPrefs = context.getSharedPreferences("rate_limit_prefs", Context.MODE_PRIVATE)
 
     private val _securitySettings = MutableStateFlow(SecuritySettings())
     val securitySettings: StateFlow<SecuritySettings> = _securitySettings
 
     private val fraudPatterns = FraudPatternDetector()
     private val transactionHistory = mutableListOf<TransactionPattern>()
+
+    // Rate limiting for payment attempts - persisted to survive app restarts
+    private val paymentAttempts = mutableListOf<Long>()
+
+    init {
+        loadPaymentAttempts()
+    }
 
     companion object {
         private const val TAG = "SecurityManager"
@@ -43,6 +52,9 @@ class SecurityManager(private val context: Context) {
         private const val MAX_DAILY_AMOUNT = 100000.0
         private const val MAX_HOURLY_TRANSACTIONS = 10
         private const val VELOCITY_CHECK_WINDOW = 60 * 60 * 1000 // 1 hour
+        private const val MAX_ATTEMPTS_PER_MINUTE = 5
+        private const val ATTEMPT_WINDOW_MS = 60 * 1000 // 1 minute
+        private const val ATTEMPTS_KEY = "payment_attempts_json"
     }
     
     fun canUseBiometric(): Boolean {
@@ -101,10 +113,19 @@ class SecurityManager(private val context: Context) {
     
     fun isTransactionSuspicious(
         amount: Double,
-        recipient: String,
-        isOffline: Boolean
+        recipient: String
     ): SuspiciousCheckResult {
         val currentTime = System.currentTimeMillis()
+
+        // Rate limiting: check payment attempts per minute
+        if (!checkRateLimit(currentTime)) {
+            return SuspiciousCheckResult(
+                isSuspicious = true,
+                riskScore = 0.95f,
+                reason = "Too many payment attempts. Please wait before trying again."
+            )
+        }
+
         val oneHourAgo = currentTime - VELOCITY_CHECK_WINDOW
         
         // Check velocity - too many transactions in short time
@@ -146,7 +167,7 @@ class SecurityManager(private val context: Context) {
         }
         
         // Check fraud patterns
-        val fraudScore = fraudPatterns.analyze(amount, recipient, currentTime)
+        val fraudScore = fraudPatterns.analyze(amount, currentTime)
         if (fraudScore > 0.7f) {
             return SuspiciousCheckResult(
                 isSuspicious = true,
@@ -160,13 +181,49 @@ class SecurityManager(private val context: Context) {
     
     fun recordTransaction(amount: Double, recipient: String, timestamp: Long) {
         transactionHistory.add(TransactionPattern(amount, recipient, timestamp))
-        
+
         // Keep only last 100 transactions
         if (transactionHistory.size > 100) {
             transactionHistory.removeAt(0)
         }
     }
-    
+
+    // Record a payment attempt for rate limiting (persisted)
+    fun recordPaymentAttempt() {
+        val currentTime = System.currentTimeMillis()
+        paymentAttempts.add(currentTime)
+
+        // Clean old attempts outside the window
+        val cutoff = currentTime - ATTEMPT_WINDOW_MS
+        paymentAttempts.removeIf { it < cutoff }
+
+        // Persist to SharedPreferences
+        savePaymentAttempts()
+    }
+
+    // Check if we're within rate limits
+    private fun checkRateLimit(currentTime: Long): Boolean {
+        val cutoff = currentTime - ATTEMPT_WINDOW_MS
+        paymentAttempts.removeIf { it < cutoff }
+        return paymentAttempts.size < MAX_ATTEMPTS_PER_MINUTE
+    }
+
+    private fun loadPaymentAttempts() {
+        val json = rateLimitPrefs.getString(ATTEMPTS_KEY, "[]")
+        try {
+            val list = com.google.gson.Gson().fromJson(json, Array<Long>::class.java).toMutableList()
+            val cutoff = System.currentTimeMillis() - ATTEMPT_WINDOW_MS
+            paymentAttempts.addAll(list.filter { it > cutoff })
+        } catch (e: Exception) {
+            // Ignore corrupt data
+        }
+    }
+
+    private fun savePaymentAttempts() {
+        val json = com.google.gson.Gson().toJson(paymentAttempts)
+        rateLimitPrefs.edit().putString(ATTEMPTS_KEY, json).apply()
+    }
+
     fun generateTransactionSignature(
         transactionId: String,
         amount: Double,
@@ -309,7 +366,7 @@ private class FraudPatternDetector {
     private val velocityThreshold = 5 // transactions per hour
     private val amountThreshold = 50000.0
     
-    fun analyze(amount: Double, recipient: String, timestamp: Long): Float {
+    fun analyze(amount: Double, timestamp: Long): Float {
         var riskScore = 0.0f
         
         // High amount risk

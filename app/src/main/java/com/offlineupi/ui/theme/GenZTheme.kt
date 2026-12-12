@@ -1,6 +1,7 @@
 package com.offlineupi.ui.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,12 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.offlineupi.ui.theme.GenZColors
 
 /**
@@ -29,15 +33,20 @@ object GenZDesignTokens {
     val Rounded20 = RoundedCornerShape(20.dp)
     val Rounded24 = RoundedCornerShape(24.dp)
     val Rounded32 = RoundedCornerShape(32.dp)
+    val Circle = CircleShape
 
     // Animation durations (milliseconds)
     const val Fast = 150
     const val Normal = 300
     const val Slow = 500
+
+    // Shadow elevations for glassmorphism
+    val SoftShadow = 4.dp
+    val DeepShadow = 12.dp
 }
 
 /**
- * Fave-style gradient button with pill shape
+ * Fave-style gradient button with pill shape and glow effect
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,6 +89,39 @@ fun GenZButton(
 }
 
 /**
+ * Fave-style glowing button with neon effect for dark mode
+ */
+@Composable
+fun GenZGlowButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    gradientColors: List<Color> = listOf(GenZColors.FaveMagenta, GenZColors.FaveCyan),
+) {
+    val isDark = isSystemInDarkTheme()
+
+    Box(
+        modifier = modifier
+            .height(56.dp)
+            .clip(GenZDesignTokens.Rounded24)
+            .then(if (isDark) Modifier.border(2.dp, gradientColors.first()) else Modifier)
+            .background(
+                color = if (isDark) gradientColors.first().copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface
+            )
+            .clickable(enabled = enabled) { onClick() }
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isDark) Color.White else gradientColors.first(),
+            modifier = Modifier.align(Alignment.Center)
+        )
+    }
+}
+
+/**
  * Fave-style success/cashback badge with gradient background
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +132,7 @@ fun GenZBadge(
     gradientColors: List<Color> = listOf(
         Color(0xFFFF007A),
         Color(0xFF9E00FF)
-    ),
+    )
 ) {
     Badge(
         containerColor = Color.Transparent,
@@ -111,6 +153,35 @@ fun GenZBadge(
                 fontWeight = FontWeight.Bold
             )
         }
+    }
+}
+
+/**
+ * Cashback reward badge with neon glow in dark mode
+ */
+@Composable
+fun GenZRewardBadge(
+    amount: String,
+    modifier: Modifier = Modifier,
+    gradientColors: List<Color> = listOf(GenZColors.NeonLime, GenZColors.NeonEmerald),
+) {
+    val isDark = isSystemInDarkTheme()
+
+    Box(
+        modifier = modifier
+            .background(
+                brush = Brush.horizontalGradient(colors = if (isDark) gradientColors else listOf(Color.White, Color(0xFFF0FFF4))),
+                shape = GenZDesignTokens.PillShape
+            )
+            .border(1.dp, Brush.horizontalGradient(colors = gradientColors), GenZDesignTokens.PillShape)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = "+₹$amount",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (isDark) Color.Black else GenZColors.NeonLime,
+        )
     }
 }
 
@@ -184,12 +255,14 @@ fun GenZPillButton(
 fun GenZCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
+    gradientColors: List<Color> = listOf(GenZColors.FaveMagenta, GenZColors.FavePurple),
 ) {
     Card(
         modifier = modifier
             .clip(GenZDesignTokens.Rounded16),
         shape = GenZDesignTokens.Rounded16,
-        colors = CardDefaults.cardColors()
+        colors = CardDefaults.cardColors(),
+        border = null
     ) {
         Box {
             Box(
@@ -197,14 +270,34 @@ fun GenZCard(
                     .fillMaxWidth()
                     .height(4.dp)
                     .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(GenZColors.FaveMagenta, GenZColors.FavePurple)
-                        )
+                        brush = Brush.horizontalGradient(colors = gradientColors)
                     )
             )
             Box(modifier = Modifier.fillMaxSize()) {
                 content()
             }
+        }
+    }
+}
+
+/**
+ * Glassmorphic card for dark mode
+ */
+@Composable
+fun GenZGlassCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Card(
+        modifier = modifier
+            .border(1.dp, Color(0x33FFFFFF), GenZDesignTokens.Rounded24),
+        shape = GenZDesignTokens.Rounded24,
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0x88170E24)
+        )
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
         }
     }
 }
