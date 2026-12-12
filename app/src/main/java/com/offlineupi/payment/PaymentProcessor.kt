@@ -39,48 +39,32 @@ class PaymentProcessor(private val context: Context) {
         }
     }
 
-    // Initiate basic USSD session
-    fun initiateBasicUssd(): PaymentResult {
+    // Check account balance via USSD (*99*3#) — the NPCI session handles PIN entry
+    fun checkBalance(): PaymentResult {
+        return dialUssdCode(USSD_BALANCE, "Balance check initiated")
+    }
+
+    // Dial a *99# menu code (e.g. *99*3# for balance). The trailing # is
+    // stripped if present and re-appended exactly once, percent-encoded,
+    // so the tel: URI never contains a raw # (fragment delimiter) and
+    // never ends up with a doubled terminator.
+    private fun dialUssdCode(code: String, successMessage: String): PaymentResult {
         if (!hasPhonePermission()) {
             return PaymentResult(false, "Phone permission required")
         }
 
         return try {
             val encodedHash = Uri.encode("#")
-            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:*99${encodedHash}"))
+            val ussdCode = code.trimEnd('#')
+            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$ussdCode$encodedHash"))
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
 
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE)
                 == PackageManager.PERMISSION_GRANTED) {
                 context.startActivity(intent)
-                PaymentResult(true, "USSD menu opened")
+                PaymentResult(true, successMessage, java.util.UUID.randomUUID().toString())
             } else {
                 PaymentResult(false, "Call permission not granted")
-            }
-        } catch (e: Exception) {
-            PaymentResult(false, "Failed: ${e.message}")
-        }
-    }
-
-    // Check if UPI app is available
-    fun checkUpiAppAvailability(): Boolean {
-        val uri = Uri.parse("upi://pay")
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        return intent.resolveActivity(context.packageManager) != null
-    }
-
-    // Open UPI payment via installed app
-    fun initiateUpiPayment(upiId: String, amount: String, note: String): PaymentResult {
-        return try {
-            val uri = Uri.parse("upi://pay?pa=$upiId&am=$amount&tn=$note&cu=INR")
-            val intent = Intent(Intent.ACTION_VIEW, uri)
-
-            if (intent.resolveActivity(context.packageManager) != null) {
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                context.startActivity(intent)
-                PaymentResult(true, "UPI app opened", java.util.UUID.randomUUID().toString())
-            } else {
-                PaymentResult(false, "No UPI app installed")
             }
         } catch (e: Exception) {
             PaymentResult(false, "Failed: ${e.message}")

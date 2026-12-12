@@ -12,6 +12,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.parcelize.Parcelize
 
@@ -48,7 +50,6 @@ data class Transaction(
     val timestamp: Long = System.currentTimeMillis(),
     val receiptId: String? = null,
     val isOffline: Boolean = true,
-    val isSynced: Boolean = false,
     val qrData: String? = null,
     val location: GeoLocation? = null,
     val signature: String? = null,
@@ -84,6 +85,24 @@ data class ExpenseSplit(
     val personName: String,
     val amount: Double,
     val isPaid: Boolean = false
+)
+
+/**
+ * A bank account the user registered with *99#, with the last-known balance
+ * they recorded. Balances are never fetched from anywhere — the app dials
+ * *99*3# and the user types in what the USSD session reports.
+ */
+@Entity(tableName = "bank_accounts")
+data class BankAccountEntity(
+    @PrimaryKey val id: String = java.util.UUID.randomUUID().toString(),
+    val bankName: String,
+    val accountNickname: String = "",
+    val lastFourDigits: String = "",
+    val upiId: String = "",
+    val lastKnownBalance: Double? = null,
+    val balanceUpdatedAt: Long? = null,
+    val isDefault: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 @Dao
@@ -167,9 +186,86 @@ interface ExpenseSplitDao {
     suspend fun markSplitAsPaid(splitId: String)
 }
 
+@Dao
+interface BankAccountDao {
+    @Query("SELECT * FROM bank_accounts ORDER BY isDefault DESC, createdAt ASC")
+    fun getAllAccounts(): Flow<List<BankAccountEntity>>
+
+    @Insert
+    suspend fun insertAccount(account: BankAccountEntity)
+
+    @Update
+    suspend fun updateAccount(account: BankAccountEntity)
+
+    @Delete
+    suspend fun deleteAccount(account: BankAccountEntity)
+
+    @Query("UPDATE bank_accounts SET lastKnownBalance = :balance, balanceUpdatedAt = :updatedAt WHERE id = :accountId")
+    suspend fun updateBalance(accountId: String, balance: Double, updatedAt: Long)
+
+    @Query("UPDATE bank_accounts SET isDefault = 0")
+    suspend fun clearDefault()
+
+    @Query("SELECT COUNT(*) FROM bank_accounts")
+    suspend fun getAccountCount(): Int
+}
+
+/** v1→v2: drop dead sync scaffolding (isSynced) and add the bank_accounts table. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `bank_accounts` (" +
+                "`id` TEXT NOT NULL PRIMARY KEY, " +
+                "`bankName` TEXT NOT NULL, " +
+                "`accountNickname` TEXT NOT NULL, " +
+                "`lastFourDigits` TEXT NOT NULL, " +
+                "`upiId` TEXT NOT NULL, " +
+                "`lastKnownBalance` REAL, " +
+                "`balanceUpdatedAt` INTEGER, " +
+                "`isDefault` INTEGER NOT NULL, " +
+                "`createdAt` INTEGER NOT NULL)"
+        )
+        // isSynced had a default of 0; recreate the transactions table without it
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `transactions_new` (" +
+                "`id` TEXT NOT NULL PRIMARY KEY, " +
+                "`userId` TEXT NOT NULL, " +
+                "`type` TEXT NOT NULL, " +
+                "`amount` REAL NOT NULL, " +
+                "`currency` TEXT NOT NULL, " +
+                "`recipientName` TEXT NOT NULL, " +
+                "`recipientUpiId` TEXT, " +
+                "`recipientMobile` TEXT, " +
+                "`remarks` TEXT NOT NULL, " +
+                "`status` TEXT NOT NULL, " +
+                "`paymentMode` TEXT NOT NULL, " +
+                "`timestamp` INTEGER NOT NULL, " +
+                "`receiptId` TEXT, " +
+                "`isOffline` INTEGER NOT NULL, " +
+                "`qrData` TEXT, " +
+                "`location` TEXT, " +
+                "`signature` TEXT, " +
+                "`retryCount` INTEGER NOT NULL, " +
+                "`failureReason` TEXT)"
+        )
+        db.execSQL(
+            "INSERT INTO `transactions_new` (" +
+                "`id`,`userId`,`type`,`amount`,`currency`,`recipientName`,`recipientUpiId`," +
+                "`recipientMobile`,`remarks`,`status`,`paymentMode`,`timestamp`,`receiptId`," +
+                "`isOffline`,`qrData`,`location`,`signature`,`retryCount`,`failureReason`) " +
+                "SELECT `id`,`userId`,`type`,`amount`,`currency`,`recipientName`,`recipientUpiId`," +
+                "`recipientMobile`,`remarks`,`status`,`paymentMode`,`timestamp`,`receiptId`," +
+                "`isOffline`,`qrData`,`location`,`signature`,`retryCount`,`failureReason` " +
+                "FROM `transactions`"
+        )
+        db.execSQL("DROP TABLE `transactions`")
+        db.execSQL("ALTER TABLE `transactions_new` RENAME TO `transactions`")
+    }
+}
+
 @Database(
-    entities = [Transaction::class, ExpenseGroup::class, Expense::class, ExpenseSplit::class],
-    version = 1,
+    entities = [Transaction::class, ExpenseGroup::class, Expense::class, ExpenseSplit::class, BankAccountEntity::class],
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -178,4 +274,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseGroupDao(): ExpenseGroupDao
     abstract fun expenseDao(): ExpenseDao
     abstract fun expenseSplitDao(): ExpenseSplitDao
+    abstract fun bankAccountDao(): BankAccountDao
 }

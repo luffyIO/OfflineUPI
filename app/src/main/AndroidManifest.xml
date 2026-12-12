@@ -3,34 +3,32 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions for USSD and QR scanning.
+         INTERNET is deliberately absent: this app is 100% offline — payments and
+         balance checks run over the *99# USSD voice channel only.
+         READ_PHONE_STATE removed: only phoneType was read, which needs no permission.
          SEND_SMS / RECORD_AUDIO intentionally omitted: the emergency-SOS and voice-pay
          features are not wired; re-add only when those features ship. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
-    <!-- Package visibility for UPI apps -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="upi" />
-        </intent>
-    </queries>
+    <!-- ML Kit's telemetry library (transport-backend-cct) injects INTERNET and
+         ACCESS_NETWORK_STATE into the merged manifest even though its barcode model
+         is bundled on-device. Strip them so the app stays socket-level offline;
+         the telemetry uploader simply never runs. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <!-- Hardware features -->
     <uses-feature android:name="android.hardware.camera" android:required="true" />
     <uses-feature android:name="android.hardware.telephony" android:required="true" />
 
     <application
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OfflineUPI"
-        tools:targetApi="31">
+        android:theme="@style/Theme.OfflineUPI">
         
         <activity
             android:name=".activities.MainActivity"

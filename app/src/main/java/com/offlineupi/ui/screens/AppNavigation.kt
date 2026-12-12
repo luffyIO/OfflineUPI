@@ -57,6 +57,7 @@ sealed class Screen(
     object Scan : Screen("scan", "Scan", Icons.Filled.QrCodeScanner, Icons.Outlined.QrCodeScanner)
     object History : Screen("history", "History", Icons.Filled.History, Icons.Outlined.History)
     object Expenses : Screen("expenses", "Expenses", Icons.Filled.Group, Icons.Outlined.Group)
+    object Banks : Screen("banks", "Banks", Icons.Filled.AccountBalance, Icons.Outlined.AccountBalance)
     object Settings : Screen("settings", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings)
 }
 
@@ -71,7 +72,7 @@ class AppState(
 @Composable
 fun AppNavigation(
     onScanQR: () -> Unit,
-    onUssdPayment: () -> Unit,
+    onCheckBalance: () -> Unit,
     repository: AppRepository,
     receiptManager: ReceiptManager
 ) {
@@ -129,14 +130,17 @@ fun AppNavigation(
                             navController.navigate(Screen.Pay.route) {
                                 launchSingleTop = true
                             }
-                        }
+                        },
+                        onCheckBalance = onCheckBalance,
+                        onBanksClick = { navController.navigate(Screen.Banks.route) }
                     )
+                }
+                composable(Screen.Banks.route) {
+                    BanksScreen(repository = repository, onBackClick = { navController.navigateUp() })
                 }
                 composable(Screen.Pay.route) {
                     PayScreen(
                         repository = repository,
-                        appState = appState,
-                        onUssdPayment = onUssdPayment,
                         onBackClick = { navController.navigateUp() },
                         prefill = payPrefill,
                         onPrefillConsumed = { payPrefill = null }
@@ -158,7 +162,8 @@ fun AppNavigation(
                     SettingsScreen(
                         repository = repository,
                         receiptManager = receiptManager,
-                        appState = appState
+                        appState = appState,
+                        onCheckBalance = onCheckBalance
                     )
                 }
             }
@@ -226,7 +231,9 @@ fun HomeScreen(
     onPayClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onSplitClick: () -> Unit,
-    onPayAgain: (Transaction) -> Unit = {}
+    onPayAgain: (Transaction) -> Unit = {},
+    onCheckBalance: () -> Unit = {},
+    onBanksClick: () -> Unit = {}
 ) {
     var recentTransactions by remember { mutableStateOf(listOf<Transaction>()) }
     var weekTransactions by remember { mutableStateOf(listOf<Transaction>()) }
@@ -322,9 +329,36 @@ fun HomeScreen(
             ActionButton(
                 icon = Icons.Default.Payment,
                 title = "Pay",
-                subtitle = "USSD / UPI",
+                subtitle = "via *99#",
                 color = Color(0xFF9333EA),
                 onClick = onPayClick,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            ActionButton(
+                icon = Icons.Default.AccountBalance,
+                title = "Balance",
+                subtitle = "*99*3# — no PIN in app",
+                color = Color(0xFF0D9488),
+                onClick = onCheckBalance,
+                modifier = Modifier.weight(1f)
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            ActionButton(
+                icon = Icons.Default.Group,
+                title = "Split",
+                subtitle = "Bills",
+                color = Color(0xFFD97706),
+                onClick = onSplitClick,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -339,7 +373,7 @@ fun HomeScreen(
                 icon = Icons.Default.History,
                 title = "History",
                 subtitle = "Transactions",
-                color = Color(0xFF0D9488),
+                color = Color(0xFF0E7490),
                 onClick = onHistoryClick,
                 modifier = Modifier.weight(1f)
             )
@@ -347,11 +381,11 @@ fun HomeScreen(
             Spacer(modifier = Modifier.width(12.dp))
 
             ActionButton(
-                icon = Icons.Default.Group,
-                title = "Split",
-                subtitle = "Bills",
-                color = Color(0xFFD97706),
-                onClick = onSplitClick,
+                icon = Icons.Default.AccountBalanceWallet,
+                title = "Banks",
+                subtitle = "Balances",
+                color = Color(0xFF7C3AED),
+                onClick = onBanksClick,
                 modifier = Modifier.weight(1f)
             )
         }

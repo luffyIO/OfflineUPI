@@ -119,8 +119,7 @@ data class SplitBill(
     val createdAt: Long = System.currentTimeMillis(),
     val status: SplitBillStatus = SplitBillStatus.ACTIVE,
     val participants: List<SplitParticipant>,
-    val isOffline: Boolean = true,
-    val isSynced: Boolean = false
+    val isOffline: Boolean = true
 ) : Parcelable
 
 @Parcelize

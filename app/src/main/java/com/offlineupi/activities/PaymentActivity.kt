@@ -1,7 +1,5 @@
 package com.offlineupi.activities
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -53,15 +51,11 @@ class PaymentActivity : AppCompatActivity() {
             }
         }
         
-        // Setup buttons
+        // Setup buttons — USSD only: this app never delegates to internet UPI apps
         findViewById<MaterialButton>(R.id.btnPayViaUssd).setOnClickListener {
             initiateUssdPayment()
         }
-        
-        findViewById<MaterialButton>(R.id.btnPayViaUpi).setOnClickListener {
-            initiateUpiPayment()
-        }
-        
+
         findViewById<MaterialButton>(R.id.btnCancel).setOnClickListener {
             finish()
         }
@@ -90,35 +84,8 @@ class PaymentActivity : AppCompatActivity() {
         
         // Use USSD for offline payment
         ussdHelper.sendMoney(upiId, amount, "upi_id")
-        
+
         Toast.makeText(this, "Initiating USSD payment...", Toast.LENGTH_SHORT).show()
-    }
-    
-    private fun initiateUpiPayment() {
-        val upiId = etUpiId.text.toString().trim()
-        val amount = etAmount.text.toString().trim()
-        val remarks = etRemarks.text.toString().trim()
-        val payeeName = etPayeeName.text.toString().trim()
-        
-        if (upiId.isEmpty()) {
-            etUpiId.error = "UPI ID is required"
-            return
-        }
-        
-        if (amount.isEmpty()) {
-            etAmount.error = "Amount is required"
-            return
-        }
-        
-        // Create UPI intent
-        val uri = Uri.parse("upi://pay?pa=$upiId&pn=$payeeName&am=$amount&cu=INR&tn=$remarks")
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        
-        try {
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "No UPI app found. Please use USSD option.", Toast.LENGTH_LONG).show()
-        }
     }
 
     private fun parseQrPayload(qrData: String): Map<String, String>? {

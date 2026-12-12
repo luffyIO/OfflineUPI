@@ -30,7 +30,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     receiptManager: ReceiptManager,
     repository: AppRepository,
-    appState: AppState
+    appState: AppState,
+    onCheckBalance: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
@@ -121,6 +122,16 @@ fun SettingsScreen(
                     onCheckedChange = { appState.onHideBalancesChange(it) }
                 )
             }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+            // Check balance via *99*3# — voice network, no internet
+            SettingsItem(
+                icon = Icons.Default.AccountBalance,
+                title = "Check Bank Balance",
+                subtitle = "Dials *99*3# — PIN entered in the USSD session",
+                onClick = onCheckBalance
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -174,9 +185,9 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Default.Info,
                 title = "About Offline UPI",
-                subtitle = "Version 1.0.0 • Powered by NPCI",
+                subtitle = "v1.1.0 • 100% offline — no INTERNET permission",
                 onClick = {
-                    Toast.makeText(context, "Works offline using USSD *99#", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "All data stays on this device. Payments run over USSD *99# (voice network).", Toast.LENGTH_LONG).show()
                 }
             )
 

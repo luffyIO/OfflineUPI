@@ -11,12 +11,15 @@ class AppRepository(context: Context) {
         context.applicationContext,
         AppDatabase::class.java,
         "offline_upi.db"
-    ).build()
+    )
+        .addMigrations(MIGRATION_1_2)
+        .build()
 
     private val transactionDao = database.transactionDao()
     private val expenseGroupDao = database.expenseGroupDao()
     private val expenseDao = database.expenseDao()
     private val expenseSplitDao = database.expenseSplitDao()
+    private val bankAccountDao = database.bankAccountDao()
 
     // Transactions
     val allTransactions: Flow<List<Transaction>> = transactionDao.getAllTransactions()
@@ -156,5 +159,33 @@ class AppRepository(context: Context) {
         }
 
         return balances
+    }
+
+    // Bank accounts (multi-bank balance dashboard)
+    val allBankAccounts: Flow<List<BankAccountEntity>> = bankAccountDao.getAllAccounts()
+
+    suspend fun addBankAccount(account: BankAccountEntity) {
+        if (account.isDefault) {
+            // Clear the old default before inserting the new one — only one at a time
+            bankAccountDao.clearDefault()
+        }
+        bankAccountDao.insertAccount(account)
+    }
+
+    suspend fun updateBankAccount(account: BankAccountEntity) {
+        bankAccountDao.updateAccount(account)
+    }
+
+    suspend fun deleteBankAccount(account: BankAccountEntity) {
+        bankAccountDao.deleteAccount(account)
+    }
+
+    suspend fun setDefaultBankAccount(account: BankAccountEntity) {
+        bankAccountDao.clearDefault()
+        bankAccountDao.updateAccount(account.copy(isDefault = true))
+    }
+
+    suspend fun recordBankBalance(accountId: String, balance: Double) {
+        bankAccountDao.updateBalance(accountId, balance, System.currentTimeMillis())
     }
 }

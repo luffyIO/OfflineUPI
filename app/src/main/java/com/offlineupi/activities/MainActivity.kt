@@ -76,9 +76,9 @@ class MainActivity : ComponentActivity() {
                     // Open the camera-based QR scanner
                     startActivity(Intent(this, QRScannerActivity::class.java))
                 },
-                onUssdPayment = {
-                    // Open the USSD *99# menu
-                    val result = paymentProcessor.initiateBasicUssd()
+                onCheckBalance = {
+                    // Dial *99*3# — NPCI's USSD session runs over the voice network
+                    val result = paymentProcessor.checkBalance()
                     Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
                 },
                 repository = repository,

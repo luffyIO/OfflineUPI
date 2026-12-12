@@ -1,8 +1,8 @@
 # Offline UPI
 
 <p align="center">
-  <b>Pay anyone, anywhere — even with zero internet.</b><br>
-  An offline-first UPI payments app for Android built on NPCI's *99# USSD service.
+  <b>Pay anyone, anywhere — even with zero internet. 100% offline, by design.</b><br>
+  A truly offline UPI payments app for Android built on NPCI's *99# USSD service.
 </p>
 
 <p align="center">
@@ -18,15 +18,21 @@
 
 Most UPI apps fail the moment your data connection drops — metro rides, basement parking,
 crowded markets, rural highways. This app dials **`*99#`** (NPCI's USSD channel, which runs
-over the cellular voice network) so payments go through with **no mobile data at all**, and
-falls back to standard UPI intent / QR flows when you're online.
+over the cellular voice network) so payments and balance checks go through with **no mobile
+data at all**.
+
+**Truly offline means truly offline:** the app has **no INTERNET permission** — Android
+physically prevents it from opening any network socket. It never delegates to installed
+UPI apps, never touches cloud backup (`allowBackup=false` — your data never leaves the
+device, even on restore), and contains no analytics, tracking, or network libraries.
 
 ## Features
 
-### Payments
-- **USSD *99# payments** — send money, check balance, no internet required
-- **UPI intent payments** — deep-link into any installed UPI app when online
-- **QR scanning** — live camera (ML Kit) *and* pick-from-gallery decode
+### Payments & balances
+- **USSD *99# payments** — send money by UPI ID or phone number, no internet required
+- **One-tap balance check** — dials `*99*3#`; PIN entry happens in the operator's USSD session, never in the app
+- **Multi-bank balance dashboard** — add each bank linked to your *99# profile, record the balances the USSD session reports, see the total across banks (stored on-device only)
+- **QR scanning** — live camera (ML Kit) *and* pick-from-gallery decode, parsed on-device
 - **Quick-amount chips** — one-tap ₹100 / ₹200 / ₹500 / ₹1000
 - **Pay again** — repeat a recent payee (UPI ID + amount + remarks pre-filled) in one tap
 
@@ -48,17 +54,22 @@ falls back to standard UPI intent / QR flows when you're online.
 
 | Layer | Implementation |
 |---|---|
+| Network isolation | No INTERNET permission — socket-level offline, enforced by Android |
+| Cloud backup | Disabled entirely (`allowBackup=false`); data never leaves the device |
 | Transaction signing | AndroidKeyStore AES-256-GCM |
 | App PIN | PBKDF2WithHmacSHA256, 120k iterations |
 | Fraud screening | Velocity + amount + new-recipient heuristics before initiation |
-| Cloud backup | Security prefs excluded from auto-backup & device transfer |
-| Permissions | Least-privilege: only CALL_PHONE, CAMERA, READ_PHONE_STATE |
+| USSD input hardening | Recipient/amount sanitized before dialing (no menu-path injection) |
+| Permissions | Least-privilege: only CALL_PHONE and CAMERA |
 
 ## Honest limitations
 
 - **Status reflects initiation, not settlement.** A transaction marked *pending/success*
-  means the USSD session or UPI intent fired — there is no NPCI callback confirming the
-  money actually moved. Receipts document what you *sent*.
+  means the USSD session fired — there is no NPCI callback confirming the money actually
+  moved. Receipts document what you *sent*.
+- **Recorded balances are manual.** *99# sessions can't be read programmatically by a
+  third-party app, so bank balances are typed in by you after each USSD check — like a
+  checkbook register, but with one-tap dialing.
 - Voice commands, emergency SOS, and biometric unlock exist as classes in the codebase
   but are **not wired into the UI yet** (deliberately — see `voice/`, `EmergencyPaymentManager`).
 - Debug builds only so far; release signing + R8 minification are untested.

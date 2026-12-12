@@ -38,9 +38,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PayScreen(
     repository: AppRepository,
-    onUssdPayment: () -> Unit,
     onBackClick: () -> Unit,
-    appState: AppState? = null,
     prefill: Transaction? = null,
     onPrefillConsumed: () -> Unit = {}
 ) {
@@ -94,7 +92,6 @@ fun PayScreen(
         scope.launch {
             val result = when (mode) {
                 PaymentMode.USSD -> paymentProcessor.initiateUssdPayment(upiId.trim(), amount)
-                PaymentMode.UPI_APP -> paymentProcessor.initiateUpiPayment(upiId.trim(), amount, remarks)
                 else -> PaymentProcessor.PaymentResult(false, "Unsupported mode")
             }
 
@@ -243,70 +240,9 @@ fun PayScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            // Payment Options
+            // Payment Details
             Text(
-                text = "Payment Method",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            // USSD Button (Primary)
-            Button(
-                onClick = {
-                    if (upiId.isNotBlank() && amount.isNotBlank()) {
-                        processPayment(PaymentMode.USSD)
-                    } else {
-                        onUssdPayment()
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(12.dp),
-                enabled = !isProcessing
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Phone,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Pay via USSD (*99#)",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Or Divider
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-                )
-                Text(
-                    text = "  OR  ",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                    fontSize = 14.sp
-                )
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Direct Payment Form
-            Text(
-                text = "Direct Payment",
+                text = "Payment Details",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -365,9 +301,9 @@ fun PayScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Pay Button
+            // Pay Button — dials *99*1*1*{payee}*{amount}# over the voice network
             Button(
-                onClick = { processPayment(PaymentMode.UPI_APP) },
+                onClick = { processPayment(PaymentMode.USSD) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
@@ -381,8 +317,14 @@ fun PayScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
+                    Icon(
+                        imageVector = Icons.Default.Phone,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Pay Now",
+                        text = "Pay via USSD (*99#)",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -393,7 +335,7 @@ fun PayScreen(
 
             // Info Text
             Text(
-                text = "USSD payments work without internet using *99# service",
+                text = "Runs over the cellular voice network — no internet used, ever",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 modifier = Modifier.align(Alignment.CenterHorizontally)

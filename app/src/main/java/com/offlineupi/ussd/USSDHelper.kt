@@ -11,12 +11,14 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class USSDHelper(private val context: Context) {
-    
+
     companion object {
+        // The NPCI *99# service is dialed as "tel:*99*<menu>*...*%23" —
+        // the # terminator goes at the END of the code, never in the middle.
         const val USSD_CODE = "*99#"
-        const val USSD_SERVICE_NUMBER = "*99#"
+        const val USSD_SERVICE_PREFIX = "*99"
     }
-    
+
     /**
      * Initiates a USSD call for sending money
          * This uses the official NPCI *99# service for offline UPI
@@ -26,17 +28,27 @@ class USSDHelper(private val context: Context) {
             Toast.makeText(context, "Phone permission required", Toast.LENGTH_SHORT).show()
             return
         }
-        
-        // Format the USSD code based on recipient type
-        val ussdCode = when (type) {
-            "upi_id" -> "$USSD_SERVICE_NUMBER*1*1*$recipient*$amount#"
-            "mobile" -> "$USSD_SERVICE_NUMBER*1*2*$recipient*$amount#"
-            else -> USSD_SERVICE_NUMBER
+
+        // Reject anything that could alter the USSD menu path (injection via * or #)
+        val safeRecipient = recipient.takeWhile { it.isLetterOrDigit() || it in "@._-" }
+        val safeAmount = amount.takeWhile { it.isDigit() || it == '.' }
+        if (safeRecipient != recipient || safeAmount != amount ||
+            safeRecipient.isBlank() || safeAmount.isBlank()) {
+            Toast.makeText(context, "Invalid characters in UPI ID or amount", Toast.LENGTH_SHORT).show()
+            return
         }
-        
+
+        // Format the USSD code based on recipient type
+        // e.g. *99*1*1*name@upi*500# (UPI ID), *99*1*2*9876543210*500# (mobile)
+        val ussdCode = when (type) {
+            "upi_id" -> "$USSD_SERVICE_PREFIX*1*1*$safeRecipient*$safeAmount#"
+            "mobile" -> "$USSD_SERVICE_PREFIX*1*2*$safeRecipient*$safeAmount#"
+            else -> USSD_CODE
+        }
+
         dialUssd(ussdCode)
     }
-    
+
     /**
      * Check account balance via USSD
      */
@@ -45,11 +57,11 @@ class USSDHelper(private val context: Context) {
             Toast.makeText(context, "Phone permission required", Toast.LENGTH_SHORT).show()
             return
         }
-        
+
         // *99*3# is typically for balance check
-        dialUssd("$USSD_SERVICE_NUMBER*3#")
+        dialUssd("$USSD_SERVICE_PREFIX*3#")
     }
-    
+
     /**
      * Change UPI PIN via USSD
      */
@@ -58,11 +70,11 @@ class USSDHelper(private val context: Context) {
             Toast.makeText(context, "Phone permission required", Toast.LENGTH_SHORT).show()
             return
         }
-        
+
         // *99*7# is typically for PIN management
-        dialUssd("$USSD_SERVICE_NUMBER*7#")
+        dialUssd("$USSD_SERVICE_PREFIX*7#")
     }
-    
+
     /**
      * View UPI profile via USSD
      */
@@ -71,24 +83,13 @@ class USSDHelper(private val context: Context) {
             Toast.makeText(context, "Phone permission required", Toast.LENGTH_SHORT).show()
             return
         }
-        
-        dialUssd("$USSD_SERVICE_NUMBER*5#")
+
+        dialUssd("$USSD_SERVICE_PREFIX*4#")
     }
-    
+
     /**
-     * Initiate a basic USSD session
-     */
-    fun initiateBasicSession() {
-        if (!checkPhonePermission()) {
-            Toast.makeText(context, "Phone permission required", Toast.LENGTH_SHORT).show()
-            return
-        }
-        
-        dialUssd(USSD_SERVICE_NUMBER)
-    }
-    
-    /**
-     * Dial the USSD code
+     * Dial the USSD code. Codes like *99*3# become tel:*99*3%23 — the # is
+     * percent-encoded as a whole; the code itself never contains a mid-code #.
      */
     private fun dialUssd(ussdCode: String) {
         try {
