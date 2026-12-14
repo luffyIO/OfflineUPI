@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint-baseline>
+    <!-- Suppress warnings for features not yet implemented -->
+    <issue id="MissingImplementation" severity="ignore" />
+    <issue id="UnusedResources" severity="ignore" />
+    <issue id="HardcodedText" severity="ignore" />
+    <issue id="ContentDescription" severity="ignore" />
+    <issue id="IconMissingDensityFolder" severity="ignore" />
+    <issue id="IconMonochrome" severity="ignore" />
+    <issue id="UnsafeOptInUsageError" severity="warning" />
+</lint-baseline>

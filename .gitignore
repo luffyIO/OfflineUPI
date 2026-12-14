@@ -35,3 +35,5 @@ Thumbs.db
 # APK outputs (build artifacts)
 *.apk
 *.aab
+keystore.properties
+*.png

@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         maven { url 'https://raw.githubusercontent.com/sqlcipher/android-database-sqlcipher/master/libs/' }
     }
 }
-rootProject.name = "offline-upi-app"
+rootProject.name = "Monee"
 include ':app'

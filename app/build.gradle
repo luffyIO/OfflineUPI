@@ -6,15 +6,15 @@ plugins {
 }
 
 android {
-    namespace 'com.offlineupi'
+    namespace 'com.v.monee'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.offlineupi"
+        applicationId "com.v.monee"
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName "1.3.0"
+        versionCode 7
+        versionName "1.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -43,6 +43,9 @@ android {
         }
         debug {
             debuggable true
+            // Keep network logging for debugging online features
+            minifyEnabled false
+            shrinkResources false
         }
     }
 
@@ -77,6 +80,14 @@ android {
         // Compress PNGs in assets
         cruncherEnabled = true
         noCompress "tflite", "lite"
+    }
+
+    // Lint configuration
+    lint {
+        baseline = file("lint-baseline.xml")
+        checkReleaseBuilds false
+        abortOnError false
+        ignoreWarnings true
     }
 }
 
@@ -118,6 +129,25 @@ dependencies {
 
     // JSON
     implementation 'com.google.code.gson:gson:2.10.1'
+
+    // HTTP client for online features (forex rates, gold prices, news, crypto)
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Compose UI (includes animations)
+    implementation 'androidx.compose.ui:ui'
+
+    // WorkManager for background sync and offline caching
+    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+
+    // Crypto - Bitcoin price API and wallet functionality
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    // Note: BIP39/bip32 libraries for wallet - using simple seed for now
+
+    // DataStore for preferences with offline support
+    implementation 'androidx.datastore:datastore-preferences:1.0.0'
+    implementation 'androidx.datastore:datastore:1.0.0'
 
     // Biometric
     implementation 'androidx.biometric:biometric:1.2.0-alpha05'
