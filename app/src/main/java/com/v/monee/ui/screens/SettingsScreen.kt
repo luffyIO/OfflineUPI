@@ -1,7 +1,13 @@
 package com.v.monee.ui.screens
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -40,7 +46,24 @@ fun SettingsScreen(
     var showClearDialog by remember { mutableStateOf(false) }
     var showBiometricDialog by remember { mutableStateOf(false) }
     var showCsvDialog by remember { mutableStateOf(false) }
+    var smsAutoDetectEnabled by remember { mutableStateOf(false) }
+    var smsPermissionGranted by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
+
+    val smsPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        smsPermissionGranted = granted
+        prefs.edit().putBoolean("sms_permission_granted", granted).apply()
+    }
+
+    // Load persisted SMS settings
+    LaunchedEffect(Unit) {
+        smsAutoDetectEnabled = prefs.getBoolean("sms_auto_detect", false)
+        smsPermissionGranted = prefs.getBoolean("sms_permission_granted", false)
+            && (ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED)
+    }
 
     Column(
         modifier = Modifier
@@ -296,6 +319,93 @@ fun SettingsScreen(
                             text = "Save a CSV copy of your transaction history on-device",
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // SMS Auto-Detection Section
+        SettingsSection(title = "SMS Auto-Detection") {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            smsAutoDetectEnabled = !smsAutoDetectEnabled
+                            prefs.edit().putBoolean("sms_auto_detect", smsAutoDetectEnabled).apply()
+                        }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Sms,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "SMS transaction auto-detection",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Automatically record bank debit/credit SMS as transactions",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Switch(
+                        checked = smsAutoDetectEnabled,
+                        onCheckedChange = { smsAutoDetectEnabled = it
+                            prefs.edit().putBoolean("sms_auto_detect", it).apply()
+                        }
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+                // SMS permission request
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+                        }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "SMS permission",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (smsPermissionGranted) "Granted — auto-detection active"
+                            else "Required — allow Monee to read incoming bank SMS",
+                            fontSize = 14.sp,
+                            color = if (smsPermissionGranted) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                     }
                     Icon(

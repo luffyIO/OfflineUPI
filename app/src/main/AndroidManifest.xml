@@ -2,16 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissions for USSD, QR scanning, contacts picker, and voice commands.
+    <!-- Permissions for USSD, QR scanning, contacts picker, voice commands, and SMS auto-detection.
          INTERNET is deliberately ABSENT: this app is 100% offline — payments and
          balance checks run over the *99# USSD voice channel only. Android physically
          prevents the app from opening any network socket.
-         READ_PHONE_STATE removed: only phoneType was read, which needs no permission.
-         SEND_SMS intentionally omitted; re-add only when SMS-parsing feature ships. -->
+         READ_PHONE_STATE removed: only phoneType was read, which needs no permission. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
 
     <!-- Hardware features -->
     <uses-feature android:name="android.hardware.camera" android:required="true" />
@@ -55,7 +56,17 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-        
+
+        <!-- SMS auto-detection receiver — on-device only, no internet -->
+        <receiver
+            android:name=".sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>
