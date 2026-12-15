@@ -35,7 +35,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.v.monee.data.AppRepository
+import com.v.monee.data.PaymentMode
 import com.v.monee.data.Transaction
+import com.v.monee.data.TransactionStatus
 import com.v.monee.data.TransactionType
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
@@ -48,6 +50,7 @@ import com.v.monee.utils.formatRelativeTime
 import java.util.*
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
@@ -57,6 +60,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import com.v.monee.ui.screens.CryptoWalletViewModel
 import com.v.monee.ui.screens.CryptoWalletScreen
+import com.v.monee.ui.screens.ContactsScreen
+import com.v.monee.ui.screens.ScheduledPaymentsScreen
+import com.v.monee.ui.screens.VoiceCommandsScreen
 
 // Navigation Items
 sealed class Screen(
@@ -75,6 +81,9 @@ sealed class Screen(
     object Expenses : Screen("expenses", "Bills", Icons.Filled.AccountBalance, Icons.Outlined.AccountBalance)
     object Banks : Screen("banks", "Banks", Icons.Filled.AccountBalance, Icons.Outlined.AccountBalance)
     object Online : Screen("online", "Online", Icons.Filled.AttachMoney, Icons.Outlined.AttachMoney)
+    object Contacts : Screen("contacts", "Contacts", Icons.Filled.People, Icons.Outlined.People)
+    object Scheduled : Screen("scheduled", "Scheduled", Icons.Filled.Schedule, Icons.Outlined.Schedule)
+    object Voice : Screen("voice", "Voice", Icons.Filled.Mic, Icons.Outlined.Mic)
 }
 
 /** Shared app-level UI state passed to all screens. */
@@ -229,6 +238,47 @@ fun AppNavigation(
                         repository = repository
                     )
                 }
+                composable(Screen.Contacts.route) {
+                    ContactsScreen(
+                        onContactSelected = { name, mobile, upiId ->
+                            navController.navigate(Screen.Pay.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
+                composable(Screen.Scheduled.route) {
+                    ScheduledPaymentsScreen(
+                        repository = repository,
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
+                composable(Screen.Voice.route) {
+                    val scope = rememberCoroutineScope()
+                    VoiceCommandsScreen(
+                        onBackClick = { navController.navigateUp() },
+                        onCheckBalance = onCheckBalance,
+                        onSendMoney = { upiId, amount, remarks ->
+                            scope.launch {
+                                val txn = Transaction(
+                                    userId = "local_user",
+                                    recipientName = upiId.substringBefore("@"),
+                                    recipientUpiId = upiId.trim(),
+                                    amount = amount,
+                                    type = TransactionType.PAYMENT,
+                                    status = TransactionStatus.PENDING,
+                                    paymentMode = PaymentMode.VOICE_COMMAND,
+                                    remarks = remarks
+                                )
+                                repository.addTransaction(txn)
+                            }
+                            navController.navigate(Screen.Pay.route) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
             }
         }
     }
@@ -239,8 +289,8 @@ fun BottomNavigationBar(navController: NavHostController) {
     val items = listOf(
         Screen.Home,
         Screen.Pay,
-        Screen.Wallet,
-        Screen.Currency,
+        Screen.Contacts,
+        Screen.Scheduled,
         Screen.Settings
     )
 

@@ -2,15 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissions for USSD and QR scanning.
+    <!-- Permissions for USSD, QR scanning, contacts picker, and voice commands.
          INTERNET is deliberately ABSENT: this app is 100% offline — payments and
          balance checks run over the *99# USSD voice channel only. Android physically
          prevents the app from opening any network socket.
          READ_PHONE_STATE removed: only phoneType was read, which needs no permission.
-         SEND_SMS / RECORD_AUDIO intentionally omitted: emergency-SOS and voice-pay
-         features are not wired; re-add only when those features ship. -->
+         SEND_SMS intentionally omitted; re-add only when SMS-parsing feature ships. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Hardware features -->
     <uses-feature android:name="android.hardware.camera" android:required="true" />

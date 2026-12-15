@@ -24,6 +24,7 @@ import com.v.monee.data.AppRepository
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.theme.ThemeMode
+import com.v.monee.utils.CsvExport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -38,6 +39,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
     var showBiometricDialog by remember { mutableStateOf(false) }
+    var showCsvDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -266,6 +268,48 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Export Section
+        SettingsSection(title = "Export") {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showCsvDialog = true }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Download,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Export transactions to CSV",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Save a CSV copy of your transaction history on-device",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         // Receipts Section
         SettingsSection(title = "Receipts") {
             SettingsItem(
@@ -423,6 +467,62 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showBiometricDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // CSV export dialog
+    if (showCsvDialog) {
+        AlertDialog(
+            onDismissRequest = { showCsvDialog = false },
+            title = { Text("Export to CSV") },
+            text = {
+                Column {
+                    Text(
+                        text = "Export your transaction history to a CSV file stored on this device only. " +
+                            "The file can be shared via the system share sheet.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCsvDialog = false
+                    scope.launch {
+                        val allTxns = repository.allTransactions.first()
+                        CsvExport.exportTransactions(context, allTxns) { success, path ->
+                            if (success && path != null) {
+                                Toast.makeText(context, "Exported to $path", Toast.LENGTH_LONG).show()
+                                // Share the CSV
+                                try {
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/csv"
+                                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                                            context,
+                                            "${context.packageName}.fileprovider",
+                                            java.io.File(path)
+                                        )
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, "Share CSV"))
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Cannot share CSV", Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                Toast.makeText(context, "Export failed", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                }) {
+                    Text("Export", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCsvDialog = false }) {
                     Text("Cancel")
                 }
             }
