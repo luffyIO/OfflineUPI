@@ -242,3 +242,165 @@ data class MerchantQRData(
     val isDynamic: Boolean = false,
     val validUntil: Long? = null
 ) : Parcelable
+
+/*────────────────────────────────────────────────────────────
+  CRED-like features: Credit Card Management
+────────────────────────────────────────────────────────────*/
+
+@Parcelize
+data class CreditCard(
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String,
+    val cardHolderName: String,
+    val cardNumberLast4: String,
+    val cardNumberMasked: String,
+    val expiryMonth: Int,
+    val expiryYear: Int,
+    val cvv: String? = null,
+    val bankName: String,
+    val cardType: CardType = CardType.CREDIT,
+    val creditLimit: Double = 0.0,
+    val outstandingBalance: Double = 0.0,
+    val dueDate: Int = 1, // Day of month
+    val statementDate: Int = 15, // Day of month
+    val isAutoPayEnabled: Boolean = false,
+    val upiId: String? = null,
+    val cardColor: String = "#FF6B6B", // Hex color
+    val cardGradientStart: String = "#FF6B6B",
+    val cardGradientEnd: String = "#4ECDC4",
+    val isDefault: Boolean = false,
+    val isActive: Boolean = true,
+    val addedAt: Long = System.currentTimeMillis(),
+    val lastPaymentDate: Long? = null,
+    val lastPaymentAmount: Double = 0.0
+) : Parcelable
+
+enum class CardType {
+    CREDIT,
+    DEBIT,
+    PREPAID
+}
+
+@Parcelize
+data class CreditScore(
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String,
+    val score: Int, // 300-900
+    val bureau: CreditBureau = CreditBureau.CRIF,
+    val category: ScoreCategory = ScoreCategory.GOOD,
+    val factors: List<CreditFactor> = emptyList(),
+    val checkedAt: Long = System.currentTimeMillis(),
+    val previousScore: Int? = null
+) : Parcelable
+
+enum class CreditBureau {
+    CRIF,
+    CIBIL,
+    EXPERIAN,
+    EQUIFAX
+}
+
+enum class ScoreCategory(val label: String, val minScore: Int, val maxScore: Int, val color: String) {
+    POOR("Poor", 300, 549, "#FF4757"),
+    AVERAGE("Average", 550, 649, "#FFA502"),
+    GOOD("Good", 650, 749, "#2ED573"),
+    EXCELLENT("Excellent", 750, 900, "#1E90FF")
+}
+
+@Parcelize
+data class CreditFactor(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val impact: FactorImpact,
+    val description: String
+) : Parcelable
+
+enum class FactorImpact {
+    POSITIVE,
+    NEGATIVE,
+    NEUTRAL
+}
+
+/*────────────────────────────────────────────────────────────
+  CRED Coins / Rewards System
+────────────────────────────────────────────────────────────*/
+
+@Parcelize
+data class CREDCoins(
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String,
+    val balance: Int = 0,
+    val totalEarned: Int = 0,
+    val totalRedeemed: Int = 0,
+    val updatedAt: Long = System.currentTimeMillis()
+) : Parcelable
+
+@Parcelize
+data class CoinTransaction(
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String,
+    val amount: Int, // Positive = earned, Negative = redeemed
+    val type: CoinTransactionType,
+    val description: String,
+    val referenceId: String? = null,
+    val createdAt: Long = System.currentTimeMillis()
+) : Parcelable
+
+enum class CoinTransactionType {
+    PAYMENT_MADE,
+    BILL_PAID,
+    REFERRAL,
+    PROMOTIONAL,
+    REDEMPTION,
+    EXPIRED
+}
+
+/*────────────────────────────────────────────────────────────
+  CRED Store / Rewards Catalog
+────────────────────────────────────────────────────────────*/
+
+@Parcelize
+data class Reward(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val description: String,
+    val coinsRequired: Int,
+    val category: RewardCategory,
+    val imageUrl: String? = null,
+    val brandName: String? = null,
+    val discountPercentage: Int? = null,
+    val maxDiscount: Double? = null,
+    val minSpend: Double? = null,
+    val validUntil: Long? = null,
+    val isActive: Boolean = true,
+    val stockCount: Int? = null, // null = unlimited
+    val createdAt: Long = System.currentTimeMillis()
+) : Parcelable
+
+enum class RewardCategory {
+    CASHBACK,
+    DISCOUNT,
+    PRODUCT,
+    EXPERIENCE,
+    TRAVEL,
+    DINING
+}
+
+@Parcelize
+data class RewardRedemption(
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String,
+    val rewardId: String,
+    val rewardTitle: String,
+    val coinsSpent: Int,
+    val status: RedemptionStatus = RedemptionStatus.PENDING,
+    val redeemedAt: Long = System.currentTimeMillis(),
+    val couponCode: String? = null
+) : Parcelable
+
+enum class RedemptionStatus {
+    PENDING,
+    COMPLETED,
+    FAILED,
+    EXPIRED
+}

@@ -26,6 +26,10 @@ class AppRepository(context: Context) {
     private val expenseDao = database.expenseDao()
     private val expenseSplitDao = database.expenseSplitDao()
     private val bankAccountDao = database.bankAccountDao()
+    private val creditCardDao = database.creditCardDao()
+    private val creditScoreDao = database.creditScoreDao()
+    private val credCoinsDao = database.credCoinsDao()
+    private val rewardDao = database.rewardDao()
 
     // Transactions
     val allTransactions: Flow<List<Transaction>> = transactionDao.getAllTransactions()
@@ -197,5 +201,239 @@ class AppRepository(context: Context) {
 
     suspend fun deleteAllBankAccounts() {
         bankAccountDao.deleteAllAccounts()
+    }
+
+    /*────────────────────────────────────────────────────────────
+      CRED-like Repository methods
+    ────────────────────────────────────────────────────────────*/
+
+    // Credit Cards
+    val allCreditCards: Flow<List<CreditCardEntity>> = creditCardDao.getAllCards("local_user")
+
+    suspend fun addCreditCard(card: CreditCardEntity) {
+        creditCardDao.insertCard(card)
+    }
+
+    suspend fun updateCreditCard(card: CreditCardEntity) {
+        creditCardDao.updateCard(card)
+    }
+
+    suspend fun deleteCreditCard(card: CreditCardEntity) {
+        creditCardDao.deleteCard(card)
+    }
+
+    suspend fun getDefaultCreditCard(): CreditCardEntity? {
+        return creditCardDao.getDefaultCard()
+    }
+
+    suspend fun updateCardBalance(cardId: String, balance: Double, date: Long, amount: Double) {
+        creditCardDao.updateCardBalance(cardId, balance, date, amount)
+    }
+
+    // Credit Score
+    suspend fun getLatestCreditScore(): CreditScoreEntity? {
+        return creditScoreDao.getLatestScore("local_user")
+    }
+
+    val allCreditScores: Flow<List<CreditScoreEntity>> = creditScoreDao.getAllScores("local_user")
+
+    suspend fun insertCreditScore(score: CreditScoreEntity) {
+        creditScoreDao.insertScore(score)
+    }
+
+    // CRED Coins
+    suspend fun getCredCoins(): CredCoinsEntity? {
+        return credCoinsDao.getCoins("local_user")
+    }
+
+    suspend fun upsertCredCoins(coins: CredCoinsEntity) {
+        credCoinsDao.upsertCoins(coins)
+    }
+
+    val allCoinTransactions: Flow<List<CoinTransactionEntity>> = credCoinsDao.getCoinTransactions("local_user")
+
+    suspend fun insertCoinTransaction(txn: CoinTransactionEntity) {
+        credCoinsDao.insertCoinTransaction(txn)
+    }
+
+    suspend fun earnCoins(amount: Int, description: String, type: CoinTransactionType, referenceId: String? = null) {
+        val txn = CoinTransactionEntity(
+            userId = "local_user",
+            amount = amount,
+            type = type.name,
+            description = description,
+            referenceId = referenceId
+        )
+        credCoinsDao.insertCoinTransaction(txn)
+
+        val current = credCoinsDao.getCoins("local_user") ?: CredCoinsEntity(userId = "local_user")
+        val newBalance = current.balance + amount
+        val newTotalEarned = current.totalEarned + (if (amount > 0) amount else 0)
+        credCoinsDao.upsertCoins(CredCoinsEntity(
+            id = current.id,
+            userId = "local_user",
+            balance = newBalance,
+            totalEarned = newTotalEarned,
+            totalRedeemed = current.totalRedeemed,
+            updatedAt = System.currentTimeMillis()
+        ))
+    }
+
+    suspend fun redeemCoins(amount: Int, description: String, referenceId: String? = null) {
+        val txn = CoinTransactionEntity(
+            userId = "local_user",
+            amount = -amount,
+            type = CoinTransactionType.REDEMPTION.name,
+            description = description,
+            referenceId = referenceId
+        )
+        credCoinsDao.insertCoinTransaction(txn)
+
+        val current = credCoinsDao.getCoins("local_user") ?: CredCoinsEntity(userId = "local_user")
+        val newBalance = current.balance - amount
+        val newTotalRedeemed = current.totalRedeemed + amount
+        credCoinsDao.upsertCoins(CredCoinsEntity(
+            id = current.id,
+            userId = "local_user",
+            balance = newBalance,
+            totalEarned = current.totalEarned,
+            totalRedeemed = newTotalRedeemed,
+            updatedAt = System.currentTimeMillis()
+        ))
+    }
+
+    // Rewards
+    val allRewards: Flow<List<RewardEntity>> = rewardDao.getActiveRewards()
+
+    suspend fun getRewardById(id: String): RewardEntity? {
+        return rewardDao.getRewardById(id)
+    }
+
+    suspend fun insertReward(reward: RewardEntity) {
+        rewardDao.insertReward(reward)
+    }
+
+    val allRewardRedemptions: Flow<List<RewardRedemptionEntity>> = rewardDao.getUserRedemptions("local_user")
+
+    suspend fun insertRedemption(redemption: RewardRedemptionEntity) {
+        rewardDao.insertRedemption(redemption)
+    }
+
+    suspend fun redeemReward(reward: RewardEntity): Boolean {
+        val current = credCoinsDao.getCoins("local_user") ?: return false
+        if (current.balance < reward.coinsRequired) return false
+
+        redeemCoins(reward.coinsRequired, "Redeemed: ${reward.title}", reward.id)
+
+        val redemption = RewardRedemptionEntity(
+            userId = "local_user",
+            rewardId = reward.id,
+            rewardTitle = reward.title,
+            coinsSpent = reward.coinsRequired,
+            status = RedemptionStatus.COMPLETED.name,
+            couponCode = "CRED${System.currentTimeMillis()}"
+        )
+        rewardDao.insertRedemption(redemption)
+        return true
+    }
+
+    suspend fun seedInitialRewards() {
+        val existing = rewardDao.getActiveRewards().first()
+        if (existing.isNotEmpty()) return
+
+        val rewards = listOf(
+            RewardEntity(
+                title = "₹100 Cashback",
+                description = "Get ₹100 cashback on your next credit card payment",
+                coinsRequired = 500,
+                category = RewardCategory.CASHBACK.name,
+                brandName = "CRED",
+                discountPercentage = null,
+                maxDiscount = 100.0,
+                minSpend = 1000.0,
+                isActive = true,
+                stockCount = null
+            ),
+            RewardEntity(
+                title = "Amazon Gift Card",
+                description = "₹500 Amazon.in gift card",
+                coinsRequired = 2500,
+                category = RewardCategory.DISCOUNT.name,
+                brandName = "Amazon",
+                discountPercentage = null,
+                maxDiscount = 500.0,
+                minSpend = null,
+                isActive = true,
+                stockCount = 100
+            ),
+            RewardEntity(
+                title = "20% Off Dining",
+                description = "20% off at partner restaurants",
+                coinsRequired = 1000,
+                category = RewardCategory.DINING.name,
+                brandName = "Partner Restaurants",
+                discountPercentage = 20,
+                maxDiscount = 500.0,
+                minSpend = 1000.0,
+                isActive = true,
+                stockCount = null
+            ),
+            RewardEntity(
+                title = "Flight Voucher",
+                description = "₹2000 off on domestic flights",
+                coinsRequired = 5000,
+                category = RewardCategory.TRAVEL.name,
+                brandName = "MakeMyTrip",
+                discountPercentage = null,
+                maxDiscount = 2000.0,
+                minSpend = 5000.0,
+                isActive = true,
+                stockCount = 50
+            ),
+            RewardEntity(
+                title = "₹50 Cashback",
+                description = "Instant ₹50 cashback on any payment",
+                coinsRequired = 250,
+                category = RewardCategory.CASHBACK.name,
+                brandName = "CRED",
+                discountPercentage = null,
+                maxDiscount = 50.0,
+                minSpend = 500.0,
+                isActive = true,
+                stockCount = null
+            )
+        )
+        rewards.forEach { rewardDao.insertReward(it) }
+    }
+
+    suspend fun seedInitialData() {
+        // Seed initial credit score
+        val existingScore = creditScoreDao.getLatestScore("local_user")
+        if (existingScore == null) {
+            creditScoreDao.insertScore(CreditScoreEntity(
+                userId = "local_user",
+                score = 785,
+                bureau = CreditBureau.CRIF.name,
+                category = ScoreCategory.EXCELLENT.name,
+                factors = """["Payment history","Credit utilization","Credit mix"]""",
+                checkedAt = System.currentTimeMillis(),
+                previousScore = null
+            ))
+        }
+
+        // Seed initial CRED coins
+        val existingCoins = credCoinsDao.getCoins("local_user")
+        if (existingCoins == null) {
+            credCoinsDao.upsertCoins(CredCoinsEntity(
+                userId = "local_user",
+                balance = 5000,
+                totalEarned = 5000,
+                totalRedeemed = 0,
+                updatedAt = System.currentTimeMillis()
+            ))
+        }
+
+        // Seed rewards
+        seedInitialRewards()
     }
 }
