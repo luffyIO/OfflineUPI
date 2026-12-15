@@ -63,6 +63,8 @@ import com.v.monee.ui.screens.CryptoWalletScreen
 import com.v.monee.ui.screens.ContactsScreen
 import com.v.monee.ui.screens.ScheduledPaymentsScreen
 import com.v.monee.ui.screens.VoiceCommandsScreen
+import com.v.monee.ui.screens.BillPaymentScreen
+import com.v.monee.ui.screens.UssdResponseScreen
 
 // Navigation Items
 sealed class Screen(
@@ -84,6 +86,8 @@ sealed class Screen(
     object Contacts : Screen("contacts", "Contacts", Icons.Filled.People, Icons.Outlined.People)
     object Scheduled : Screen("scheduled", "Scheduled", Icons.Filled.Schedule, Icons.Outlined.Schedule)
     object Voice : Screen("voice", "Voice", Icons.Filled.Mic, Icons.Outlined.Mic)
+    object UssdResponse : Screen("ussd_response", "USSD", Icons.Filled.ContentCopy, Icons.Outlined.ContentCopy)
+    object Bills : Screen("bills", "Bills", Icons.Filled.Receipt, Icons.Outlined.Receipt)
 }
 
 /** Shared app-level UI state passed to all screens. */
@@ -277,6 +281,18 @@ fun AppNavigation(
                                 launchSingleTop = true
                             }
                         }
+                    )
+                }
+                composable(Screen.UssdResponse.route) {
+                    UssdResponseScreen(
+                        repository = repository,
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
+                composable(Screen.Bills.route) {
+                    BillPaymentScreen(
+                        repository = repository,
+                        onBackClick = { navController.navigateUp() }
                     )
                 }
             }
