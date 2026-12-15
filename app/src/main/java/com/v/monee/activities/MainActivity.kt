@@ -22,8 +22,8 @@ import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.screens.AppLockScreen
 import com.v.monee.ui.screens.AppNavigation
 import com.v.monee.ui.screens.OnboardingScreen
-import com.v.monee.ui.theme.ThemeMode
-import com.v.monee.ui.theme.UberTheme
+import com.v.monee.ui.theme.CredThemeMode
+import com.v.monee.ui.theme.CredTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -77,23 +77,23 @@ class MainActivity : ComponentActivity() {
 
     private fun initializeApp() {
         setContent {
-            UberTheme(
-                themeMode = ThemeMode.SYSTEM
-            ) {
-                AppBootstrapper(
-                    securityManager = securityManager,
-                    repository = repository,
-                    receiptManager = receiptManager,
-                    onScanQR = {
-                        startActivity(Intent(this@MainActivity, QRScannerActivity::class.java))
-                    },
-                    onCheckBalance = {
-                        val result = paymentProcessor.checkBalance()
-                        Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
-                    }
-                )
+                CredTheme(
+                    themeMode = CredThemeMode.DARK
+                ) {
+                    AppBootstrapper(
+                        securityManager = securityManager,
+                        repository = repository,
+                        receiptManager = receiptManager,
+                        onScanQR = {
+                            startActivity(Intent(this@MainActivity, QRScannerActivity::class.java))
+                        },
+                        onCheckBalance = {
+                            val result = paymentProcessor.checkBalance()
+                            Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
             }
-        }
     }
 }
 
