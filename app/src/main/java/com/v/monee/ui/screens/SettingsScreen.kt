@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.v.monee.data.AppRepository
 import com.v.monee.receipt.ReceiptManager
+import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -30,11 +31,13 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     receiptManager: ReceiptManager,
     repository: AppRepository,
+    securityManager: MoneeSecurityManager,
     appState: AppState,
     onCheckBalance: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
+    var showBiometricDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -132,6 +135,133 @@ fun SettingsScreen(
                 subtitle = "Dials *99*3# — PIN entered in the USSD session",
                 onClick = onCheckBalance
             )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Security Section
+        SettingsSection(title = "Security") {
+            Column(modifier = Modifier.padding(16.dp)) {
+                // App lock toggle
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            appState.onAppLockChange(!appState.appLockEnabled)
+                        }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "App lock",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Require PIN or biometric to open Monee",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Switch(
+                        checked = appState.appLockEnabled,
+                        onCheckedChange = { appState.onAppLockChange(it) }
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+                // Biometric toggle
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            showBiometricDialog = true
+                        }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Fingerprint,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Biometric unlock",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Use fingerprint or face to authorize payments",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Language Section
+        SettingsSection(title = "Language") {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            appState.onLanguageChange(if (appState.language == "en") "hi" else "en")
+                        }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Language",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (appState.language == "en") "English (default)" else "Hindi (हिंदी)",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -245,6 +375,54 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Biometric setup dialog
+    if (showBiometricDialog) {
+        AlertDialog(
+            onDismissRequest = { showBiometricDialog = false },
+            title = { Text("Biometric Unlock") },
+            text = {
+                Column {
+                    Text(
+                        text = "Enable fingerprint or face unlock to authorize payments quickly. " +
+                            "Your biometric data is handled by Android's secure hardware — never stored by this app.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = if (securityManager.canUseBiometric()) "Biometric sensor available on this device"
+                        else "No biometric sensor found — PIN will be used instead",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (securityManager.canUseBiometric()) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showBiometricDialog = false
+                    securityManager.authenticateWithBiometric(
+                        activity = context as androidx.fragment.app.FragmentActivity,
+                        onSuccess = {
+                            Toast.makeText(context, "Biometric unlock enabled", Toast.LENGTH_SHORT).show()
+                        },
+                        onError = { msg ->
+                            Toast.makeText(context, "Biometric setup failed: $msg", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }) {
+                    Text("Enable", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBiometricDialog = false }) {
                     Text("Cancel")
                 }
             }

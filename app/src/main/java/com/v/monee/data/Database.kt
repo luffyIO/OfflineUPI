@@ -230,6 +230,39 @@ interface CryptoTransactionDao {
 }
 
 @Dao
+interface PriceAlertDao {
+    @Query("SELECT * FROM price_alerts WHERE isActive = 1 ORDER BY createdAt DESC")
+    fun getActiveAlerts(): kotlinx.coroutines.flow.Flow<List<PriceAlert>>
+
+    @Insert
+    suspend fun insertAlert(alert: PriceAlert)
+
+    @Query("UPDATE price_alerts SET isActive = 0 WHERE id = :alertId")
+    suspend fun deactivateAlert(alertId: String)
+
+    @Query("DELETE FROM price_alerts WHERE id = :alertId")
+    suspend fun deleteAlert(alertId: String)
+}
+
+@Dao
+interface TokenDao {
+    @Query("SELECT * FROM tokens WHERE chainId = :chainId ORDER BY symbol ASC")
+    suspend fun getTokensForChain(chainId: Long): List<CryptoToken>
+
+    @Query("SELECT * FROM tokens ORDER BY symbol ASC")
+    suspend fun getAllTokens(): List<CryptoToken>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insertToken(token: CryptoToken)
+
+    @Update
+    suspend fun updateToken(token: CryptoToken)
+
+    @Query("SELECT * FROM tokens WHERE contractAddress = :contractAddress LIMIT 1")
+    suspend fun getTokenByAddress(contractAddress: String): CryptoToken?
+}
+
+@Dao
 interface BankAccountDao {
     @Query("SELECT * FROM bank_accounts ORDER BY isDefault DESC, createdAt ASC")
     fun getAllAccounts(): Flow<List<BankAccountEntity>>
@@ -334,9 +367,43 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** v3→v4: add price alerts table for CoinDCX-style price notifications. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `price_alerts` (" +
+                "`id` TEXT NOT NULL PRIMARY KEY, " +
+                "`currency` TEXT NOT NULL, " +
+                "`targetPrice` REAL NOT NULL, " +
+                "`isAbove` INTEGER NOT NULL, " +
+                "`isActive` INTEGER NOT NULL DEFAULT 1, " +
+                "`createdAt` INTEGER NOT NULL)"
+        )
+    }
+}
+
+/** v4→v5: add tokens table for multi-chain wallet support. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tokens` (" +
+                "`contractAddress` TEXT NOT NULL PRIMARY KEY, " +
+                "`chainId` INTEGER NOT NULL, " +
+                "`symbol` TEXT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`decimals` INTEGER NOT NULL, " +
+                "`logoUrl` TEXT NOT NULL, " +
+                "`priceUsd` REAL NOT NULL, " +
+                "`priceInr` REAL NOT NULL, " +
+                "`balance` REAL NOT NULL, " +
+                "`createdAt` INTEGER NOT NULL)"
+        )
+    }
+}
+
 @Database(
-    entities = [Transaction::class, ExpenseGroup::class, Expense::class, ExpenseSplit::class, BankAccountEntity::class, CryptoWallet::class, CryptoTransaction::class],
-    version = 3,
+    entities = [Transaction::class, ExpenseGroup::class, Expense::class, ExpenseSplit::class, BankAccountEntity::class, CryptoWallet::class, CryptoTransaction::class, PriceAlert::class, CryptoToken::class],
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -348,6 +415,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bankAccountDao(): BankAccountDao
     abstract fun cryptoWalletDao(): CryptoWalletDao
     abstract fun cryptoTransactionDao(): CryptoTransactionDao
+    abstract fun priceAlertDao(): PriceAlertDao
+    abstract fun tokenDao(): TokenDao
 
     companion object {
         @Volatile
@@ -361,7 +430,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "offline_upi_db"
                 )
                     // v2→v3 adds crypto_wallets / crypto_transactions tables (no prior data to keep)
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                 INSTANCE = instance
                 instance

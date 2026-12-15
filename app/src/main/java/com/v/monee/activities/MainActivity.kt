@@ -9,12 +9,19 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.core.content.ContextCompat
 import com.v.monee.data.AppRepository
 import com.v.monee.payment.PaymentProcessor
 import com.v.monee.receipt.ReceiptManager
-import com.v.monee.security.SecurityManager
+import com.v.monee.security.SecurityManager as MoneeSecurityManager
+import com.v.monee.ui.screens.AppLockScreen
 import com.v.monee.ui.screens.AppNavigation
+import com.v.monee.ui.screens.OnboardingScreen
 import com.v.monee.ui.theme.ThemeMode
 import com.v.monee.ui.theme.UberTheme
 
@@ -25,7 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var repository: AppRepository
     private lateinit var paymentProcessor: PaymentProcessor
     private lateinit var receiptManager: ReceiptManager
-    private lateinit var securityManager: SecurityManager
+    private lateinit var securityManager: MoneeSecurityManager
 
     private val requiredPermissions = arrayOf(
         Manifest.permission.CALL_PHONE,
@@ -41,14 +48,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(TAG, "Starting Offline UPI")
+        Log.d(TAG, "Starting Monee (Offline UPI)")
 
         try {
             // Initialize core components
             repository = AppRepository(this)
             paymentProcessor = PaymentProcessor(this)
             receiptManager = ReceiptManager(this)
-            securityManager = SecurityManager(this)
+            securityManager = MoneeSecurityManager(this)
 
             // Check permissions
             if (checkPermissions()) {
@@ -70,19 +77,81 @@ class MainActivity : ComponentActivity() {
 
     private fun initializeApp() {
         setContent {
-            // AppNavigation owns the UberTheme wrapper so in-app theme changes apply live
+            UberTheme(
+                themeMode = ThemeMode.SYSTEM
+            ) {
+                AppBootstrapper(
+                    securityManager = securityManager,
+                    repository = repository,
+                    receiptManager = receiptManager,
+                    onScanQR = {
+                        startActivity(Intent(this@MainActivity, QRScannerActivity::class.java))
+                    },
+                    onCheckBalance = {
+                        val result = paymentProcessor.checkBalance()
+                        Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Bootstrapper that manages the launch flow:
+ * 1. Onboarding (first run only)
+ * 2. App Lock (if PIN is set and app lock enabled)
+ * 3. Main App Navigation
+ *
+ * Uses state-based rendering so all @Composable calls stay in composable context.
+ */
+@Composable
+private fun AppBootstrapper(
+    securityManager: MoneeSecurityManager,
+    repository: AppRepository,
+    receiptManager: ReceiptManager,
+    onScanQR: () -> Unit,
+    onCheckBalance: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    // Persisted flags
+    val prefs = remember {
+        context.getSharedPreferences("app_state", android.content.Context.MODE_PRIVATE)
+    }
+    var onboardingComplete by remember { mutableStateOf(prefs.getBoolean("onboarding_completed", false)) }
+    var appLockEnabled by remember { mutableStateOf(prefs.getBoolean("app_lock_enabled", false)) }
+    var unlocked by remember { mutableStateOf(false) }
+
+    // Show content based on state — all branches are @Composable
+    when {
+        !onboardingComplete -> {
+            OnboardingScreen(
+                securityManager = securityManager,
+                onComplete = {
+                    onboardingComplete = true
+                    prefs.edit().putBoolean("onboarding_completed", true).apply()
+                }
+            )
+        }
+
+        appLockEnabled && !unlocked -> {
+            AppLockScreen(
+                securityManager = securityManager,
+                onUnlock = {
+                    unlocked = true
+                    prefs.edit().putBoolean("app_lock_enabled", true).apply()
+                }
+            )
+        }
+
+        else -> {
             AppNavigation(
-                onScanQR = {
-                    // Open the camera-based QR scanner
-                    startActivity(Intent(this, QRScannerActivity::class.java))
-                },
-                onCheckBalance = {
-                    // Dial *99*3# — NPCI's USSD session runs over the voice network
-                    val result = paymentProcessor.checkBalance()
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
-                },
+                onScanQR = onScanQR,
+                onCheckBalance = onCheckBalance,
                 repository = repository,
-                receiptManager = receiptManager
+                receiptManager = receiptManager,
+                securityManager = securityManager
             )
         }
     }

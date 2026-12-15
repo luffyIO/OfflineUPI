@@ -3,23 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions for USSD and QR scanning.
-         INTERNET is deliberately absent: this app is 100% offline — payments and
-         balance checks run over the *99# USSD voice channel only.
+         INTERNET is deliberately ABSENT: this app is 100% offline — payments and
+         balance checks run over the *99# USSD voice channel only. Android physically
+         prevents the app from opening any network socket.
          READ_PHONE_STATE removed: only phoneType was read, which needs no permission.
-         SEND_SMS / RECORD_AUDIO intentionally omitted: the emergency-SOS and voice-pay
+         SEND_SMS / RECORD_AUDIO intentionally omitted: emergency-SOS and voice-pay
          features are not wired; re-add only when those features ship. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.CAMERA" />
-
-    <!-- Internet permission for online features (forex rates, gold prices, news feed,
-         backup/restore, UPI link generator) — controlled by Floating Offline Shield -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.NEGOTIATE_CI" /> <!-- For WiFi/Cellular state changes in Settings Panel -->
-
-    <!-- ML Kit's telemetry library (transport-backend-cct) injects these. Kept for barcode scanning. -->
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 
     <!-- Hardware features -->
     <uses-feature android:name="android.hardware.camera" android:required="true" />

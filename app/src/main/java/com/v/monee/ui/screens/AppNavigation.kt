@@ -38,6 +38,7 @@ import com.v.monee.data.AppRepository
 import com.v.monee.data.Transaction
 import com.v.monee.data.TransactionType
 import com.v.monee.receipt.ReceiptManager
+import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.theme.ThemeMode
 import com.v.monee.ui.theme.UberColors
 import com.v.monee.ui.theme.GenZColors
@@ -83,7 +84,11 @@ class AppState(
     val hideBalances: Boolean,
     val onHideBalancesChange: (Boolean) -> Unit,
     val isOfflineMode: Boolean = false,
-    val onOfflineModeChange: (Boolean) -> Unit = {}
+    val onOfflineModeChange: (Boolean) -> Unit = {},
+    val language: String = "en",
+    val onLanguageChange: (String) -> Unit = {},
+    val appLockEnabled: Boolean = false,
+    val onAppLockChange: (Boolean) -> Unit = {}
 )
 
 @Composable
@@ -91,7 +96,8 @@ fun AppNavigation(
     onScanQR: () -> Unit,
     onCheckBalance: () -> Unit,
     repository: AppRepository,
-    receiptManager: ReceiptManager
+    receiptManager: ReceiptManager,
+    securityManager: MoneeSecurityManager
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -106,6 +112,8 @@ fun AppNavigation(
     }
     var hideBalances by rememberSaveable { mutableStateOf(prefs.getBoolean("hide_balances", false)) }
     var isOfflineMode by rememberSaveable { mutableStateOf(prefs.getBoolean("offline_mode", false)) }
+    var language by rememberSaveable { mutableStateOf(prefs.getString("language", "en") ?: "en") }
+    var appLockEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("app_lock_enabled", false)) }
 
     val appState = AppState(
         themeMode = themeMode,
@@ -122,6 +130,16 @@ fun AppNavigation(
         onOfflineModeChange = {
             isOfflineMode = it
             prefs.edit().putBoolean("offline_mode", it).apply()
+        },
+        language = language,
+        onLanguageChange = {
+            language = it
+            prefs.edit().putString("language", it).apply()
+        },
+        appLockEnabled = appLockEnabled,
+        onAppLockChange = {
+            appLockEnabled = it
+            prefs.edit().putBoolean("app_lock_enabled", it).apply()
         }
     )
 
@@ -196,6 +214,7 @@ fun AppNavigation(
                     SettingsScreen(
                         repository = repository,
                         receiptManager = receiptManager,
+                        securityManager = securityManager,
                         appState = appState,
                         onCheckBalance = onCheckBalance
                     )
