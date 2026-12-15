@@ -65,6 +65,7 @@ import com.v.monee.ui.screens.ScheduledPaymentsScreen
 import com.v.monee.ui.screens.VoiceCommandsScreen
 import com.v.monee.ui.screens.BillPaymentScreen
 import com.v.monee.ui.screens.CreditCardScreen
+import com.v.monee.ui.screens.CreditScoreScreen
 import com.v.monee.ui.screens.UssdResponseScreen
 
 // Navigation Items
@@ -90,6 +91,7 @@ sealed class Screen(
     object UssdResponse : Screen("ussd_response", "USSD", Icons.Filled.ContentCopy, Icons.Outlined.ContentCopy)
     object Bills : Screen("bills", "Bills", Icons.Filled.Receipt, Icons.Outlined.Receipt)
     object CreditCards : Screen("credit_cards", "Cards", Icons.Filled.CreditCard, Icons.Outlined.CreditCard)
+    object CreditScore : Screen("credit_score", "Score", Icons.Filled.TrendingUp, Icons.Outlined.TrendingUp)
 }
 
 /** Shared app-level UI state passed to all screens. */
@@ -303,6 +305,12 @@ fun AppNavigation(
                         onBackClick = { navController.navigateUp() }
                     )
                 }
+                composable(Screen.CreditScore.route) {
+                    CreditScoreScreen(
+                        repository = repository,
+                        onBackClick = { navController.navigateUp() }
+                    )
+                }
             }
         }
     }
@@ -314,7 +322,7 @@ fun BottomNavigationBar(navController: NavHostController) {
         Screen.Home,
         Screen.Pay,
         Screen.Contacts,
-        Screen.Scheduled,
+        Screen.CreditScore,
         Screen.CreditCards,
         Screen.Settings
     )
