@@ -50,6 +50,66 @@ object MoneeTokens {
     val DurSlow = 500
 
     val EaseStandard = FastOutSlowInEasing
+
+    /*────────────────────────────────────────────────────────────
+      Typography scale — consistent text hierarchy across screens.
+    ────────────────────────────────────────────────────────────*/
+    object Typography {
+        val H1 = androidx.compose.ui.text.TextStyle(
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFFFFFFF)
+        )
+        val H2 = androidx.compose.ui.text.TextStyle(
+            fontSize = 24.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFFFFFFFF)
+        )
+        val H3 = androidx.compose.ui.text.TextStyle(
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFFFFFFFF)
+        )
+        val Body = androidx.compose.ui.text.TextStyle(
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal,
+            color = Color(0xFFFFFFFF)
+        )
+        val Caption = androidx.compose.ui.text.TextStyle(
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Normal,
+            color = Color(0xFFFFFFFF).copy(alpha = 0.6f)
+        )
+        val Label = androidx.compose.ui.text.TextStyle(
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFFFFFFFF)
+        )
+    }
+
+    /*────────────────────────────────────────────────────────────
+      Elevation levels — card shadow depth for visual hierarchy.
+    ────────────────────────────────────────────────────────────*/
+    object Elevation {
+        val Level1 = 2.dp
+        val Level2 = 4.dp
+        val Level3 = 8.dp
+        val Level4 = 12.dp
+    }
+
+    /*────────────────────────────────────────────────────────────
+      Semantic color roles — dark luxury with gold accents.
+    ────────────────────────────────────────────────────────────*/
+    object Colors {
+        val Gold = Color(0xFFD4AF37)
+        val GoldLight = Color(0xFFE6C26E)
+        val GoldDark = Color(0xFFB8902F)
+        val GlassBackground = Color(0x88170E24)
+        val GlassBorder = Color(0x33FFFFFF)
+        val SurfaceElevated = Color(0xFF222222)
+        val GoldGradientColors = listOf(Gold, GoldLight)
+        val GlassGradientColors = listOf(Color(0x88170E24), Color(0x88170E24).copy(alpha = 0.6f))
+    }
 }
 
 /*────────────────────────────────────────────────
@@ -200,6 +260,107 @@ fun MoneeGlassCard(
             .border(1.dp, borderColor, MoneeTokens.RadiusLg)
             .clip(MoneeTokens.RadiusLg),
         shape = MoneeTokens.RadiusLg,
+        colors = CardDefaults.cardColors(containerColor = background)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
+        }
+    }
+}
+
+/*────────────────────────────────────────────────
+  Gradient primary button — gold gradient with press
+  feedback.
+────────────────────────────────────────────────*/
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GradientPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    icon: ImageVector? = null,
+    height: Dp = 52.dp
+) {
+    val pressedState = remember { mutableStateOf(false) }
+    val isPressed by pressedState
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.97f else 1f,
+        animationSpec = tween(durationMillis = MoneeTokens.DurFast, easing = MoneeTokens.EaseStandard)
+    )
+
+    Box(
+        modifier = modifier
+            .height(height)
+            .clip(MoneeTokens.RadiusLg)
+            .background(
+                brush = if (enabled && !loading)
+                    Brush.horizontalGradient(colors = MoneeTokens.Colors.GoldGradientColors)
+                else
+                    Brush.horizontalGradient(
+                        colors = MoneeTokens.Colors.GoldGradientColors.map { it.copy(alpha = 0.4f) }
+                    )
+            )
+            .clickable(
+                enabled = enabled && !loading,
+                onClick = {
+                    pressedState.value = true
+                    onClick()
+                    pressedState.value = false
+                }
+            )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White
+                )
+            }
+        }
+    }
+}
+
+/*────────────────────────────────────────────────
+  Enhanced glass card — frosted surface with gold
+  accent border option.
+────────────────────────────────────────────────*/
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    borderColor: Color = MoneeTokens.Colors.GlassBorder,
+    background: Color = MoneeTokens.Colors.GlassBackground,
+    shape: Shape = MoneeTokens.RadiusLg,
+    content: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier
+            .border(1.dp, borderColor, shape)
+            .clip(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = background)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

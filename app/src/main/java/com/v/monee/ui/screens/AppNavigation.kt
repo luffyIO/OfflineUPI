@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -265,73 +266,104 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
+        // App header
         Text(
             text = "Monee",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
+            style = MoneeTokens.Typography.H2,
             color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "$scoreValue",
-            fontSize = 56.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (scoreValue >= 750) Color(0xFF4CAF50)
-            else if (scoreValue >= 650) Color(0xFFFF9800)
-            else Color(0xFFF44336),
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-        )
-        Text(
-            text = "Credit Score",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-        )
+        // Credit score card — glassmorphism
+        GlassCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = MoneeTokens.SpaceMd),
+            borderColor = MoneeTokens.Colors.GlassBorder,
+            background = MoneeTokens.Colors.GlassBackground,
+            shape = MoneeTokens.RadiusLg
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Text(
+                    text = "Credit Score",
+                    style = MoneeTokens.Typography.Caption
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "$scoreValue",
+                    style = TextStyle(
+                        fontSize = 56.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = when {
+                        scoreValue >= 750 -> "Excellent"
+                        scoreValue >= 650 -> "Good"
+                        scoreValue >= 550 -> "Average"
+                        else -> "Poor"
+                    },
+                    style = MoneeTokens.Typography.Caption,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceLg))
 
+        // Balance row — two glass cards side by side
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = "Monee Balance",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-                Text(
-                    text = "$coinBalance",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            GlassCard(
+                modifier = Modifier.weight(1f),
+                borderColor = MoneeTokens.Colors.GlassBorder,
+                background = MoneeTokens.Colors.GlassBackground,
+                shape = MoneeTokens.RadiusMd
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Monee Balance",
+                        style = MoneeTokens.Typography.Caption
+                    )
+                    Text(
+                        text = "$coinBalance",
+                        style = MoneeTokens.Typography.H3,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "Total Outstanding",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-                Text(
-                    text = "₹${totalOutstanding.toInt()}",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.error
-                )
+            Spacer(modifier = Modifier.width(8.dp))
+            GlassCard(
+                modifier = Modifier.weight(1f),
+                borderColor = MoneeTokens.Colors.GlassBorder,
+                background = MoneeTokens.Colors.GlassBackground,
+                shape = MoneeTokens.RadiusMd
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Total Outstanding",
+                        style = MoneeTokens.Typography.Caption
+                    )
+                    Text(
+                        text = "₹${totalOutstanding.toInt()}",
+                        style = MoneeTokens.Typography.H3,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceLg))
 
         Text(
             text = "Credit Cards",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MoneeTokens.Typography.Label,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
@@ -406,12 +438,12 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            MoneePrimaryButton(
+            GradientPrimaryButton(
                 text = "Pay Bill",
                 onClick = { navController.navigate(Screen.Pay.route) },
                 modifier = Modifier.weight(1f).height(48.dp)
             )
-            MoneeSecondaryButton(
+            GradientPrimaryButton(
                 text = "Add Card",
                 onClick = { navController.navigate(Screen.Cards.route) },
                 modifier = Modifier.weight(1f).height(48.dp)
