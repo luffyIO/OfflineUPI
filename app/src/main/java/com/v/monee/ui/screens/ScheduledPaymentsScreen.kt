@@ -58,11 +58,17 @@ fun ScheduledPaymentsScreen(
     // Define loadPending before first use
     fun loadPending() {
         scope.launch {
+            val pendingList = mutableListOf<PendingTransaction>()
             repository.allTransactions.first().forEach { txn ->
                 if (txn.status == TransactionStatus.PENDING && txn.paymentMode == PaymentMode.USSD) {
-                    // We'll show these as the offline queue
+                    pendingList.add(PendingTransaction(
+                        transaction = txn,
+                        scheduledAt = txn.timestamp,
+                        retryAttempts = txn.retryCount
+                    ))
                 }
             }
+            pending = pendingList
         }
     }
 
