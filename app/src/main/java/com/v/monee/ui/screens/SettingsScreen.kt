@@ -523,7 +523,7 @@ fun SettingsScreen(
                                         updateInfo = info
                                         updateAvailable = true
                                     } else {
-                                        Toast.makeText(context, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.update_up_to_date), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -602,7 +602,7 @@ fun SettingsScreen(
                                     )
                                     isDownloading = false
                                     if (!success) {
-                                        Toast.makeText(context, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.update_failed), Toast.LENGTH_SHORT).show()
                                     }
                                     updateInfo = null
                                 }
