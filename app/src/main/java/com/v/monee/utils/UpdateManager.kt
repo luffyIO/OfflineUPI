@@ -114,7 +114,7 @@ object UpdateManager {
             val response: Response = client.newCall(request).execute()
             val body: ResponseBody? = response.body
             if (body == null) return false
-            val contentLength: Long = body.contentLength() ?: 0L
+            val contentLength: Long = body.contentLength() ?: -1L
 
             val apkFile = File(
                 context.getExternalCacheDir(),
@@ -135,7 +135,7 @@ object UpdateManager {
                     if (read == -1) break
                     output!!.write(buffer, 0, read)
                     bytesRead += read
-                    if (contentLength != null && contentLength > 0) {
+                    if (contentLength > 0) {
                         val progress = ((bytesRead * 100) / contentLength).toInt()
                         onProgress(progress.coerceIn(0, 100))
                     }
