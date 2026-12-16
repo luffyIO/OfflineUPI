@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CREDClone</string>
+    <string name="app_name">Monee</string>
     <string name="update_check_for_updates">Check for updates</string>
     <string name="update_up_to_date">You are up to date</string>
     <string name="update_available">Update available</string>

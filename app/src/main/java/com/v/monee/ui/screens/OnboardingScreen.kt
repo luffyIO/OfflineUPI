@@ -50,21 +50,21 @@ fun OnboardingScreen(
         OnboardingSlide(
             title = "Pay anyone, anywhere.",
             subtitle = "Even with zero internet.",
-            body = "Monee uses NPCI's *99# USSD service — it runs over the cellular voice network, so your payments work in metros, basement parking, rural highways, and anywhere data drops out.",
+            body = "Monee uses NPCI's *99# USSD service over the cellular voice network. Payments work where data drops out.",
             icon = Icons.Default.WifiOff,
             color = Color(0xFFFF0055)
         ),
         OnboardingSlide(
-            title = "100% offline, by design.",
-            subtitle = "No internet permission — ever.",
-            body = "Android physically prevents this app from opening any network socket. There are no analytics, no trackers, no cloud backup. Your data never leaves this device.",
+            title = "Offline by design.",
+            subtitle = "No internet permission.",
+            body = "Payments run over the *99# USSD voice channel. No network socket is ever opened by this app.",
             icon = Icons.Default.Security,
             color = Color(0xFF7000FF)
         ),
         OnboardingSlide(
-            title = "Set your app PIN.",
+            title = "Set your PIN.",
             subtitle = "Protect your payments.",
-            body = "Your PIN is hashed with PBKDF2 (120k iterations) and stored only on this device. It's required before every payment.",
+            body = "PIN is hashed with PBKDF2 (120k iterations) and stored on this device only. Required before every payment.",
             icon = Icons.Default.Lock,
             color = Color(0xFF00D2FF)
         )

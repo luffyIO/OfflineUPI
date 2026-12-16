@@ -485,7 +485,7 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Default.Info,
                 title = "About Offline UPI",
-                subtitle = "v${com.v.monee.BuildConfig.VERSION_NAME} • 100% offline — no INTERNET permission",
+                subtitle = "v${com.v.monee.BuildConfig.VERSION_NAME} • offline by design",
                 onClick = {
                     Toast.makeText(context, "All data stays on this device. Payments run over USSD *99# (voice network).", Toast.LENGTH_LONG).show()
                 }

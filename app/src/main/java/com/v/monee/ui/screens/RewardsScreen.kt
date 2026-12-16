@@ -32,7 +32,7 @@ import com.v.monee.ui.kit.*
 import kotlinx.coroutines.launch
 
 /**
- * CRED Coins & Rewards Store Screen — CRED-style.
+ * Monee Balance & Rewards Store Screen.
  * Shows coin balance, rewards catalog, and redemption history.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,7 +66,7 @@ fun RewardsScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         TopAppBar(
-            title = { Text("CRED Coins", color = Color.White) },
+            title = { Text("Monee Balance", color = Color.White) },
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
                     Icon(
@@ -103,7 +103,7 @@ fun RewardsScreen(
                     ) {
                         Column {
                             Text(
-                                text = "CRED Coins",
+                                text = "Monee Balance",
                                 fontSize = 14.sp,
                                 color = Color.White.copy(alpha = 0.8f)
                             )
@@ -235,7 +235,7 @@ fun RewardsScreen(
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "How to Earn CRED Coins",
+                        text = "How to Earn Monee Balance",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
