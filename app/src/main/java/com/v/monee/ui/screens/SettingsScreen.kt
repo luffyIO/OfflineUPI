@@ -29,7 +29,7 @@ import androidx.core.content.FileProvider
 import com.v.monee.data.AppRepository
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
-import com.v.monee.ui.theme.ThemeMode
+import com.v.monee.ui.theme.CredThemeMode
 import com.v.monee.utils.CsvExport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -98,7 +98,7 @@ fun SettingsScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ThemeMode.entries.forEach { mode ->
+                    CredThemeMode.entries.forEach { mode ->
                         FilterChip(
                             selected = appState.themeMode == mode,
                             onClick = { appState.onThemeModeChange(mode) },
