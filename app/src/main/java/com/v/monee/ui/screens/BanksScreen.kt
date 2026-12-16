@@ -283,7 +283,9 @@ private fun BankCard(
                             text = account.bankName,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         val subtitle = buildString {
                             if (account.accountNickname.isNotBlank()) append(account.accountNickname)

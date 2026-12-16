@@ -280,7 +280,9 @@ fun HomeScreen(
             fontWeight = FontWeight.Bold,
             color = if (scoreValue >= 750) Color(0xFF4CAF50)
             else if (scoreValue >= 650) Color(0xFFFF9800)
-            else Color(0xFFF44336)
+            else Color(0xFFF44336),
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
         Text(
             text = "Credit Score",

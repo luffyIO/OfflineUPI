@@ -159,7 +159,7 @@ fun BillPaymentScreen(
             // Pay button for selected bill
             if (selectedBill != null) {
                 MoneePrimaryButton(
-                    text = "Pay ${selectedBill!!.name} Bill",
+                    text = "Pay Bill",
                     onClick = { showPayDialog = true },
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 )

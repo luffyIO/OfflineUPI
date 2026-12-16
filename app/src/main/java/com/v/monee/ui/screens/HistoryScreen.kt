@@ -455,13 +455,17 @@ private fun TransactionItem(
 
             // Details
             Column(modifier = Modifier.weight(1f)) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
                 Text(
                     text = transaction.recipientName,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable {
+                        Toast.makeText(ctx, transaction.recipientName, Toast.LENGTH_SHORT).show()
+                    }
                 )
                 Text(
                     text = formatRelativeTime(transaction.timestamp),

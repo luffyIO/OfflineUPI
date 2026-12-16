@@ -73,7 +73,7 @@ class PaymentProcessor(private val context: Context) {
 
     // Validate UPI ID format
     fun isValidUpiId(upiId: String): Boolean {
-        return upiId.matches(Regex("^[a-zA-Z0-9._-]+@[a-zA-Z]+$"))
+        return upiId.matches(Regex("^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\\.[a-zA-Z]{2,}$"))
     }
 
     // Validate phone number

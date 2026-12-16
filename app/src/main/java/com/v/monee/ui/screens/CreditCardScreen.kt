@@ -218,7 +218,7 @@ fun CreditCardScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = cardNumber,
-                        onValueChange = { cardNumber = it.filter { it.isDigit() }.take(16) },
+                        onValueChange = { cardNumber = it.filter { it.isDigit() }.take(19) },
                         label = { Text("Card Number") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
@@ -254,7 +254,7 @@ fun CreditCardScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (cardHolderName.isBlank() || cardNumber.length < 4 || expiryDate.length < 4 || cvv.length < 3 || bankName.isBlank()) {
+                    if (cardHolderName.isBlank() || cardNumber.length < 13 || expiryDate.length < 4 || cvv.length < 3 || bankName.isBlank()) {
                         Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                         return@TextButton
                     }

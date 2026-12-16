@@ -251,7 +251,7 @@ fun ScheduledPaymentsScreen(
                         OutlinedTextField(
                             value = schedIntervalDays.toString(),
                             onValueChange = {
-                                schedIntervalDays = it.toIntOrNull() ?: 1
+                                schedIntervalDays = it.toIntOrNull()?.coerceIn(1, 365) ?: 1
                             },
                             label = { Text("Days") },
                             modifier = Modifier.width(70.dp),
@@ -266,6 +266,10 @@ fun ScheduledPaymentsScreen(
                     val amountVal = schedAmount.toDoubleOrNull()
                     if (schedUpiId.isBlank() || amountVal == null || amountVal <= 0) {
                         Toast.makeText(context, "Enter valid UPI ID and amount", Toast.LENGTH_SHORT).show()
+                        return@TextButton
+                    }
+                    if (!schedUpiId.matches(Regex("^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\\.[a-zA-Z]{2,}$"))) {
+                        Toast.makeText(context, "Invalid UPI ID format (e.g., name@bank)", Toast.LENGTH_SHORT).show()
                         return@TextButton
                     }
                     scope.launch {

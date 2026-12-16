@@ -152,7 +152,9 @@ fun CurrencyConverterScreen(
                     text = if (convertedAmount.isNotBlank()) convertedAmount else "—",
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
 
                 Text(

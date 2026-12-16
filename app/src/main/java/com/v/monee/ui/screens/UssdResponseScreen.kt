@@ -172,7 +172,6 @@ fun UssdResponseScreen(
                 label = { Text("USSD response text") },
                 placeholder = { Text("Paste USSD session text here…") },
                 singleLine = false,
-                maxLines = 6,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             )

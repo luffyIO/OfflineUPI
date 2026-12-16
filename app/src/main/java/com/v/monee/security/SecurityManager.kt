@@ -63,6 +63,39 @@ class SecurityManager(private val context: Context) {
             else -> false
         }
     }
+
+    fun isRooted(): Boolean {
+        return checkRootBuildTags() || checkRootPaths() || checkRootWhichSu()
+    }
+
+    private fun checkRootBuildTags(): Boolean {
+        val buildTags = android.os.Build.TAGS
+        return buildTags != null && buildTags.contains("test-keys")
+    }
+
+    private fun checkRootPaths(): Boolean {
+        val suPaths = listOf(
+            "/system/app/Superuser.apk",
+            "/sbin/su",
+            "/system/bin/su",
+            "/system/xbin/su",
+            "/data/local/xbin/su",
+            "/data/local/bin/su",
+            "/system/sd/xbin/su",
+            "/system/bin/failsafe/su",
+            "/data/local/su"
+        )
+        return suPaths.any { java.io.File(it).exists() }
+    }
+
+    private fun checkRootWhichSu(): Boolean {
+        return try {
+            val process = java.lang.Runtime.getRuntime().exec("which su")
+            process.waitFor() == 0
+        } catch (e: Exception) {
+            false
+        }
+    }
     
     fun authenticateWithBiometric(
         activity: FragmentActivity,
@@ -140,7 +173,7 @@ class SecurityManager(private val context: Context) {
         
         // Check daily limit
         val todaySpent = calculateTodaySpending()
-        if (todaySpent + amount > MAX_DAILY_AMOUNT) {
+        if (todaySpent + amount >= MAX_DAILY_AMOUNT) {
             return SuspiciousCheckResult(
                 isSuspicious = true,
                 riskScore = 0.8f,

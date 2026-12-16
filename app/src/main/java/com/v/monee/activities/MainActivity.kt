@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -48,6 +49,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Prevent screenshots on all screens (banking app security)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+
         Log.d(TAG, "Starting Monee (Offline UPI)")
 
         try {
@@ -56,6 +60,13 @@ class MainActivity : ComponentActivity() {
             paymentProcessor = PaymentProcessor(this)
             receiptManager = ReceiptManager(this)
             securityManager = MoneeSecurityManager(this)
+
+            // Block rooted devices
+            if (securityManager.isRooted()) {
+                Toast.makeText(this, "Rooted device detected. Monee cannot run on rooted devices.", Toast.LENGTH_LONG).show()
+                finish()
+                return
+            }
 
             // Check permissions
             if (checkPermissions()) {
