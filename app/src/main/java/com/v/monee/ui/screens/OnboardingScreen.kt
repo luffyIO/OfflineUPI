@@ -168,11 +168,15 @@ fun OnboardingScreen(
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { 
-    val digits = it.filter { it.isDigit() }
-    pin = digits.take(4)
-    if (digits.length > 4) pinError = "PIN must be exactly 4 digits"
-    else pinError = ""
-},
+                        val digits = it.filter { it.isDigit() }
+                        pin = digits.take(4)
+                        // Only show error if user typed more than 4 digits AND pin is not yet 4
+                        if (digits.length > 4 && pin.length < 4) {
+                            pinError = "PIN must be exactly 4 digits"
+                        } else {
+                            pinError = ""
+                        }
+                    },
                     label = { Text("Enter 4-digit PIN") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
