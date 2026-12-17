@@ -59,12 +59,14 @@ fun ContactsScreen(
                 null, null, null, null
             )
             val list = mutableListOf<ContactItem>()
-            cursor?.use { c ->
-                while (c.moveToNext()) {
-                    val name = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)) ?: ""
-                    val mobile = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)) ?: ""
-                    val normalized = mobile.filter { it.isDigit() || it == '+' }
-                    list.add(ContactItem(name = name, mobile = normalized, upiId = null))
+            if (cursor != null) {
+                cursor.use { c ->
+                    while (c.moveToNext()) {
+                        val name = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)) ?: ""
+                        val mobile = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)) ?: ""
+                        val normalized = mobile.filter { it.isDigit() || it == '+' }
+                        list.add(ContactItem(name = name, mobile = normalized, upiId = null))
+                    }
                 }
             }
             contacts = list.sortedBy { it.name }
