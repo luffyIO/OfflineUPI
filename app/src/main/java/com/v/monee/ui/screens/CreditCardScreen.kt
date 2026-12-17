@@ -151,7 +151,7 @@ fun CreditCardScreen(
                     onPrimaryAction = { showAddDialog = true },
                     primaryActionLabel = "Add Card",
                     modifier = Modifier.fillMaxWidth(),
-                    accentColor = MaterialTheme.colorScheme.primary
+
                 )
             } else {
                 LazyColumn(

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -437,8 +438,7 @@ fun MoneeActionPill(
                 brush = if (selected)
                     Brush.horizontalGradient(colors = listOf(color, color.copy(alpha = 0.6f)))
                 else
-                    Brush.horizontalGradient(colors = listOf(color.copy(alpha = 0.1f))),
-                shape = MoneeTokens.RadiusPill
+                    Brush.horizontalGradient(colors = listOf(color.copy(alpha = 0.1f)))
             )
             .border(
                 width = if (selected) 1.5.dp else 0.dp,
@@ -495,7 +495,7 @@ fun MoneeEmptyState(
     onPrimaryAction: (() -> Unit)? = null,
     primaryActionLabel: String? = null,
     modifier: Modifier = Modifier,
-    accentColor: Color = MaterialTheme.colorScheme.primary
+    borderColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Column(
         modifier = modifier
@@ -508,13 +508,13 @@ fun MoneeEmptyState(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(accentColor.copy(alpha = 0.12f)),
+                .background(borderColor.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = accentColor,
+                tint = borderColor,
                 modifier = Modifier.size(40.dp)
             )
         }
@@ -600,6 +600,131 @@ fun MoneeDivider(
     color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
 ) {
     HorizontalDivider(modifier = modifier, color = color)
+}
+
+/*────────────────────────────────────────────────
+  Section divider — subtle accent line between sections.
+────────────────────────────────────────────────*/
+@Composable
+fun MoneeSectionDivider(
+    modifier: Modifier = Modifier,
+    borderColor: Color = MoneeTokens.Colors.Gold
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = MoneeTokens.SpaceMd),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+        )
+        Box(
+            modifier = Modifier
+                .width(24.dp)
+                .height(2.dp)
+                .background(borderColor)
+                .clip(MoneeTokens.RadiusPill)
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+        )
+    }
+}
+
+/*────────────────────────────────────────────────
+  List item — consistent row styling for lists.
+────────────────────────────────────────────────*/
+@Composable
+fun MoneeListItem(
+    modifier: Modifier = Modifier,
+    leading: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = { onClick?.invoke() })
+            .background(MaterialTheme.colorScheme.surface)
+            .clip(MoneeTokens.RadiusMd)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = MoneeTokens.SpaceSm, horizontal = MoneeTokens.SpaceMd),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leading?.invoke()
+            Spacer(modifier = Modifier.width(MoneeTokens.SpaceSm))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                content()
+            }
+            Spacer(modifier = Modifier.width(MoneeTokens.SpaceSm))
+            trailing?.invoke()
+        }
+    }
+}
+
+/*────────────────────────────────────────────────
+  Section header card — titled section with accent divider.
+────────────────────────────────────────────────*/
+@Composable
+fun MoneeSectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    borderColor: Color = MoneeTokens.Colors.GlassBorder,
+    background: Color = MoneeTokens.Colors.GlassBackground,
+    shape: Shape = MoneeTokens.RadiusLg,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = MoneeTokens.SpaceSm)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(1.dp)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            )
+            Box(
+                modifier = Modifier
+                    .width(20.dp)
+                    .height(2.dp)
+                    .background(borderColor)
+                    .clip(MoneeTokens.RadiusPill)
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(1.dp)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            )
+        }
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceSm))
+        Column(
+            modifier = Modifier.padding(horizontal = MoneeTokens.SpaceMd)
+        ) {
+            content()
+        }
+    }
 }
 
 /*────────────────────────────────────────────────

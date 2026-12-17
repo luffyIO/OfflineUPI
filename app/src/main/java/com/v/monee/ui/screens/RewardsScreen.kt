@@ -173,7 +173,7 @@ fun RewardsScreen(
                     title = "No rewards available",
                     description = "Check back later for exciting rewards",
                     modifier = Modifier.fillMaxWidth(),
-                    accentColor = MaterialTheme.colorScheme.primary
+
                 )
             } else {
                 LazyColumn(

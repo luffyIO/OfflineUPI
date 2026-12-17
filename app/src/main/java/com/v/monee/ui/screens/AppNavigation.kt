@@ -267,13 +267,23 @@ fun HomeScreen(
             .padding(16.dp)
     ) {
         // App header
-        Text(
-            text = "Monee",
-            style = MoneeTokens.Typography.H2,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = MoneeTokens.SpaceMd)
+        ) {
+            Text(
+                text = "Monee",
+                style = MoneeTokens.Typography.H2,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
+            Text(
+                text = "Manage your credit",
+                style = MoneeTokens.Typography.Caption,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+        }
 
         // Credit score card — glassmorphism
         GlassCard(
@@ -289,7 +299,7 @@ fun HomeScreen(
                     text = "Credit Score",
                     style = MoneeTokens.Typography.Caption
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
                 Text(
                     text = "$scoreValue",
                     style = TextStyle(
@@ -298,7 +308,7 @@ fun HomeScreen(
                         color = Color.White
                     )
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
                 Text(
                     text = when {
                         scoreValue >= 750 -> "Excellent"
@@ -312,7 +322,7 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(MoneeTokens.SpaceLg))
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceXl))
 
         // Balance row — two glass cards side by side
         Row(
@@ -326,11 +336,12 @@ fun HomeScreen(
                 background = MoneeTokens.Colors.GlassBackground,
                 shape = MoneeTokens.RadiusMd
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(MoneeTokens.SpaceMd)) {
                     Text(
                         text = "Monee Balance",
                         style = MoneeTokens.Typography.Caption
                     )
+                    Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
                     Text(
                         text = "$coinBalance",
                         style = MoneeTokens.Typography.H3,
@@ -338,18 +349,19 @@ fun HomeScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(MoneeTokens.SpaceSm))
             GlassCard(
                 modifier = Modifier.weight(1f),
                 borderColor = MoneeTokens.Colors.GlassBorder,
                 background = MoneeTokens.Colors.GlassBackground,
                 shape = MoneeTokens.RadiusMd
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(MoneeTokens.SpaceMd)) {
                     Text(
                         text = "Total Outstanding",
                         style = MoneeTokens.Typography.Caption
                     )
+                    Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
                     Text(
                         text = "₹${totalOutstanding.toInt()}",
                         style = MoneeTokens.Typography.H3,
@@ -359,111 +371,115 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(MoneeTokens.SpaceLg))
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceXl))
 
-        Text(
-            text = "Credit Cards",
-            style = MoneeTokens.Typography.Label,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-
-        if (creditCards.isEmpty()) {
-            Text("No credit cards added")
-        } else {
-            creditCards.forEach { card ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .clickable { navController.navigate(Screen.Cards.route) },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
+        // Credit Cards section
+        MoneeSectionCard(
+            title = "Credit Cards",
+            borderColor = MoneeTokens.Colors.Gold
+        ) {
+            if (creditCards.isEmpty()) {
+                Text(
+                    text = "No credit cards added",
+                    style = MoneeTokens.Typography.Body,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            } else {
+                creditCards.forEach { card ->
+                    MoneeListItem(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .fillMaxWidth()
+                            .clickable { navController.navigate(Screen.Cards.route) },
+                        leading = {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Text(
+                                    text = card.bankName.take(1).uppercase(),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.align(Alignment.Center)
+                                )
+                            }
+                        },
+                        trailing = {
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "₹${card.outstandingBalance.toInt()}",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                                Text(
+                                    text = "Due ${card.dueDate}th",
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                )
+                            }
+                        }
                     ) {
-                        Text(
-                            text = card.bankName.take(1).uppercase(),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = card.bankName,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "\u2022\u2022\u2022\u2022 ${card.cardNumberLast4}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = card.bankName,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "\u2022\u2022\u2022\u2022 ${card.cardNumberLast4}",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "₹${card.outstandingBalance.toInt()}",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Text(
-                            text = "Due ${card.dueDate}th",
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-                if (card != creditCards.last()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Divider(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(MoneeTokens.SpaceXl))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        // Quick Actions section
+        MoneeSectionCard(
+            title = "Quick Actions",
+            borderColor = MoneeTokens.Colors.Gold
         ) {
-            GradientPrimaryButton(
-                text = "Pay Bill",
-                onClick = { navController.navigate(Screen.Pay.route) },
-                modifier = Modifier.weight(1f).height(48.dp)
-            )
-            GradientPrimaryButton(
-                text = "Add Card",
-                onClick = { navController.navigate(Screen.Cards.route) },
-                modifier = Modifier.weight(1f).height(48.dp)
-            )
-        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MoneeTokens.SpaceSm)
+            ) {
+                GradientPrimaryButton(
+                    text = "Pay Bill",
+                    onClick = { navController.navigate(Screen.Pay.route) },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                )
+                GradientPrimaryButton(
+                    text = "Add Card",
+                    onClick = { navController.navigate(Screen.Cards.route) },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                )
+            }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            MoneeSecondaryButton(
-                text = "Check Score",
-                onClick = { navController.navigate(Screen.CreditScore.route) },
-                modifier = Modifier.weight(1f).height(48.dp)
-            )
-            MoneeSecondaryButton(
-                text = "Rewards",
-                onClick = { navController.navigate(Screen.Rewards.route) },
-                modifier = Modifier.weight(1f).height(48.dp)
-            )
+            Spacer(modifier = Modifier.height(MoneeTokens.SpaceMd))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MoneeTokens.SpaceSm)
+            ) {
+                MoneeSecondaryButton(
+                    text = "Check Score",
+                    onClick = { navController.navigate(Screen.CreditScore.route) },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                )
+                MoneeSecondaryButton(
+                    text = "Rewards",
+                    onClick = { navController.navigate(Screen.Rewards.route) },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                )
+            }
         }
     }
 }
