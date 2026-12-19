@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-import com.v.monee.R
 import com.v.monee.data.AppRepository
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
@@ -35,8 +34,6 @@ import com.v.monee.ui.kit.MoneePrimaryButton
 import com.v.monee.ui.kit.MoneeSecondaryButton
 import com.v.monee.ui.kit.MoneeEmptyState
 import com.v.monee.utils.CsvExport
-import com.v.monee.utils.UpdateManager
-import com.v.monee.utils.UpdateInfo
 import com.v.monee.utils.formatCurrency
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -55,13 +52,6 @@ fun SettingsScreen(
     var showCsvDialog by remember { mutableStateOf(false) }
     var smsAutoDetectEnabled by remember { mutableStateOf(false) }
     var smsPermissionGranted by remember { mutableStateOf(false) }
-
-    // App update state
-    var isCheckingForUpdates by remember { mutableStateOf(false) }
-    var updateAvailable by remember { mutableStateOf(false) }
-    var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
-    var downloadProgress by remember { mutableStateOf(0) }
-    var isDownloading by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
@@ -470,130 +460,6 @@ fun SettingsScreen(
                     context.startActivity(Intent.createChooser(intent, "Share"))
                 }
             )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // App Update Section
-        SettingsSection(title = "App Update") {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (!isCheckingForUpdates && !isDownloading) {
-                                scope.launch {
-                                    isCheckingForUpdates = true
-                                    val info = UpdateManager.checkForUpdates(context)
-                                    isCheckingForUpdates = false
-                                    if (info != null) {
-                                        updateInfo = info
-                                        updateAvailable = true
-                                    } else {
-                                        Toast.makeText(context, context.getString(R.string.update_up_to_date), Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            }
-                        }
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (isCheckingForUpdates) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Sync,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (isDownloading)
-                                stringResource(id = R.string.update_installing)
-                            else
-                                stringResource(id = R.string.update_check_for_updates),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (isCheckingForUpdates) "Checking GitHub releases…"
-                            else if (updateAvailable && updateInfo != null)
-                                "${stringResource(id = R.string.update_new_version)} ${updateInfo!!.versionName}"
-                            else
-                                stringResource(id = R.string.update_current_version).format(com.v.monee.BuildConfig.VERSION_NAME),
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                    if (!isCheckingForUpdates && !isDownloading && updateAvailable) {
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                if (updateAvailable && updateInfo != null && !isDownloading) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MoneeSecondaryButton(
-                            text = stringResource(id = R.string.update_later),
-                            onClick = { updateAvailable = false; updateInfo = null },
-                            modifier = Modifier.weight(0.4f).height(44.dp)
-                        )
-                        MoneePrimaryButton(
-                            text = stringResource(id = R.string.update_install_now),
-                            onClick = {
-                                scope.launch {
-                                    isDownloading = true
-                                    updateAvailable = false
-                                    val success = UpdateManager.downloadAndInstall(
-                                        context,
-                                        updateInfo!!,
-                                        onProgress = { progress ->
-                                            downloadProgress = progress
-                                        }
-                                    )
-                                    isDownloading = false
-                                    if (!success) {
-                                        Toast.makeText(context, context.getString(R.string.update_failed), Toast.LENGTH_SHORT).show()
-                                    }
-                                    updateInfo = null
-                                }
-                            },
-                            modifier = Modifier.weight(0.6f).height(44.dp)
-                        )
-                    }
-                }
-
-                if (isDownloading) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        progress = downloadProgress / 100f,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "${downloadProgress}%",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    )
-                }
-            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

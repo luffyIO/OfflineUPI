@@ -122,7 +122,7 @@ class VoiceCommandProcessor(private val context: Context) {
         _commandState.value = VoiceCommandState.Idle
     }
     
-    private fun processCommand(speechText: String) {
+    fun processCommand(speechText: String) {
         val parsedCommand = parseCommand(speechText)
         
         val voiceCommand = VoiceCommand(

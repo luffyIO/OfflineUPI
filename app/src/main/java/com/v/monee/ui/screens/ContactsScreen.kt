@@ -62,8 +62,10 @@ fun ContactsScreen(
             if (cursor != null) {
                 cursor.use { c ->
                     while (c.moveToNext()) {
-                        val name = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)) ?: ""
-                        val mobile = c.getString(c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)) ?: ""
+                        val nameIdx = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                        val mobileIdx = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                        val name = if (nameIdx >= 0) c.getString(nameIdx) ?: "" else ""
+                        val mobile = if (mobileIdx >= 0) c.getString(mobileIdx) ?: "" else ""
                         val normalized = mobile.filter { it.isDigit() || it == '+' }
                         list.add(ContactItem(name = name, mobile = normalized, upiId = null))
                     }

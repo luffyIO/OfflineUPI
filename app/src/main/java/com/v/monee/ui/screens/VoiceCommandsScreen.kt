@@ -294,10 +294,7 @@ fun VoiceCommandsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                voiceProcessor?.let { vp ->
-                                    // processCommand is private, use reflection or just simulate
-                                    Toast.makeText(context, "Say: $cmd", Toast.LENGTH_SHORT).show()
-                                }
+                                voiceProcessor?.processCommand(cmd)
                             }
                             .padding(12.dp)
                             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),

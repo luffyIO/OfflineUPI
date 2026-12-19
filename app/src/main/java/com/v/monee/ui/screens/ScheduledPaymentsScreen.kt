@@ -274,7 +274,7 @@ fun ScheduledPaymentsScreen(
                         Toast.makeText(context, "Enter valid UPI ID and amount", Toast.LENGTH_SHORT).show()
                         return@TextButton
                     }
-                    if (!schedUpiId.matches(Regex("^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\\.[a-zA-Z]{2,}$"))) {
+                    if (!schedUpiId.matches(Regex("^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$"))) {
                         Toast.makeText(context, "Invalid UPI ID format (e.g., name@bank)", Toast.LENGTH_SHORT).show()
                         return@TextButton
                     }

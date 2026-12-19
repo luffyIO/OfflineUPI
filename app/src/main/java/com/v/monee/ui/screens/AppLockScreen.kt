@@ -46,6 +46,7 @@ fun AppLockScreen(
     }
 
     fun attemptUnlock() {
+        if (isUnlocking) return
         if (pin.length < 4) {
             error = "Enter your 4-digit PIN"
             return
@@ -63,8 +64,9 @@ fun AppLockScreen(
     }
 
     fun attemptBiometric() {
+        val activity = context as? androidx.fragment.app.FragmentActivity ?: return
         securityManager.authenticateWithBiometric(
-            activity = context as androidx.fragment.app.FragmentActivity,
+            activity = activity,
             onSuccess = {
                 error = ""
                 onUnlock()
