@@ -128,7 +128,6 @@ fun AppLockScreen(
                     onClick = { attemptBiometric() },
                     icon = Icons.Default.Fingerprint,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    gradientColors = listOf(Color(0xFF00D2FF), Color(0xFF7000FF)),
                     loading = isUnlocking
                 )
                 Spacer(modifier = Modifier.height(12.dp))

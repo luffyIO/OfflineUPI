@@ -264,8 +264,7 @@ fun VoiceCommandsScreen(
                         MoneePrimaryButton(
                             text = "Confirm",
                             onClick = { handleConfirm() },
-                            modifier = Modifier.weight(1f).height(52.dp),
-                            gradientColors = listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.secondary)
+                            modifier = Modifier.weight(1f).height(52.dp)
                         )
                         MoneeSecondaryButton(
                             text = "Cancel",

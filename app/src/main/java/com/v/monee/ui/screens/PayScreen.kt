@@ -31,6 +31,7 @@ import com.v.monee.data.PaymentMode
 import com.v.monee.payment.PaymentProcessor
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager
+import com.v.monee.ui.kit.GradientPrimaryButton
 import com.v.monee.utils.formatCurrency
 import kotlinx.coroutines.launch
 
@@ -192,18 +193,14 @@ fun PayScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Button(
+                GradientPrimaryButton(
+                    text = "Make Another Payment",
                     onClick = {
                         successTxn = null
                         upiId = ""
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Make Another Payment", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                }
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -306,34 +303,14 @@ fun PayScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Pay Button — dials *99*1*1*{payee}*{amount}# over the voice network
-            Button(
+            GradientPrimaryButton(
+                text = "Pay via USSD (*99#)",
                 onClick = { processPayment(PaymentMode.USSD) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(12.dp),
-                enabled = upiId.isNotBlank() && amount.isNotBlank() && !isProcessing
-            ) {
-                if (isProcessing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Phone,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Pay via USSD (*99#)",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
+                icon = Icons.Default.Phone,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                enabled = upiId.isNotBlank() && amount.isNotBlank() && !isProcessing,
+                loading = isProcessing
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

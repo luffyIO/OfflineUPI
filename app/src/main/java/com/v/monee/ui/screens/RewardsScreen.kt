@@ -29,6 +29,7 @@ import com.v.monee.data.Reward
 import com.v.monee.data.RewardCategory
 import com.v.monee.data.RewardEntity
 import com.v.monee.ui.kit.*
+import com.v.monee.ui.theme.MoneeColors
 import kotlinx.coroutines.launch
 
 /**
@@ -77,7 +78,7 @@ fun RewardsScreen(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color(0xFF1E90FF)
+                containerColor = MaterialTheme.colorScheme.primary
             )
         )
 
@@ -92,7 +93,7 @@ fun RewardsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF1E90FF)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
@@ -105,19 +106,19 @@ fun RewardsScreen(
                             Text(
                                 text = "Monee Balance",
                                 fontSize = 14.sp,
-                                color = Color.White.copy(alpha = 0.8f)
+                                color = Color.Black.copy(alpha = 0.8f)
                             )
                             Text(
                                 text = "$coinBalance",
                                 fontSize = 40.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = Color.Black
                             )
                         }
                         Icon(
                             imageVector = Icons.Default.MonetizationOn,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = Color.Black,
                             modifier = Modifier.size(40.dp)
                         )
                     }
@@ -130,26 +131,26 @@ fun RewardsScreen(
                             Text(
                                 text = "Total Earned",
                                 fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.7f)
+                                color = Color.Black.copy(alpha = 0.7f)
                             )
                             Text(
                                 text = "${coins?.totalEarned ?: 0}",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White
+                                color = Color.Black
                             )
                         }
                         Column {
                             Text(
                                 text = "Redeemed",
                                 fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.7f)
+                                color = Color.Black.copy(alpha = 0.7f)
                             )
                             Text(
                                 text = "${coins?.totalRedeemed ?: 0}",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White
+                                color = Color.Black
                             )
                         }
                     }
@@ -260,7 +261,7 @@ fun RewardsScreen(
                         EarnItem(
                             icon = Icons.Default.People,
                             title = "Refer Friends",
-                            description = "Invite friends to join CRED",
+                            description = "Invite friends to join Monee",
                             coins = "+1000"
                         )
                     }
@@ -311,7 +312,7 @@ private fun RewardCard(
                         text = "${reward.coinsRequired}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E90FF)
+                        color = MoneeColors.Gold
                     )
                     Text(
                         text = "COINS",
@@ -350,7 +351,7 @@ private fun RedemptionItem(
         Icon(
             imageVector = Icons.Default.Star,
             contentDescription = null,
-            tint = Color(0xFF1E90FF),
+            tint = MoneeColors.Gold,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -390,7 +391,7 @@ private fun EarnItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color(0xFF1E90FF),
+            tint = MoneeColors.Gold,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -412,7 +413,7 @@ private fun EarnItem(
             text = coins,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF2ED573)
+            color = MoneeColors.Success
         )
     }
 }

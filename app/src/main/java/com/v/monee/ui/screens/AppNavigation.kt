@@ -2,10 +2,12 @@ package com.v.monee.ui.screens
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,8 +31,7 @@ import com.v.monee.data.TransactionType
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.kit.*
-import com.v.monee.ui.theme.CredTheme
-import com.v.monee.ui.theme.CredThemeMode
+import com.v.monee.ui.theme.MoneeTheme
 import com.v.monee.utils.formatCurrency
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -62,8 +63,6 @@ val items = listOf<Screen>(
 )
 
 class AppState(
-    val themeMode: CredThemeMode,
-    val onThemeModeChange: (CredThemeMode) -> Unit,
     val hideBalances: Boolean,
     val onHideBalancesChange: (Boolean) -> Unit,
     val isOfflineMode: Boolean = false,
@@ -86,23 +85,12 @@ fun AppNavigation(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
 
-    var themeMode by rememberSaveable {
-        mutableStateOf(
-            runCatching { CredThemeMode.valueOf(prefs.getString("theme_mode", null) ?: "") }
-                .getOrDefault(CredThemeMode.DARK)
-        )
-    }
     var hideBalances by rememberSaveable { mutableStateOf(prefs.getBoolean("hide_balances", false)) }
     var isOfflineMode by rememberSaveable { mutableStateOf(prefs.getBoolean("offline_mode", false)) }
     var language by rememberSaveable { mutableStateOf(prefs.getString("language", "en") ?: "en") }
     var appLockEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("app_lock_enabled", false)) }
 
     val appState = AppState(
-        themeMode = themeMode,
-        onThemeModeChange = {
-            themeMode = it
-            prefs.edit().putString("theme_mode", it.name).apply()
-        },
         hideBalances = hideBalances,
         onHideBalancesChange = {
             hideBalances = it
@@ -127,7 +115,7 @@ fun AppNavigation(
 
     var payPrefill by remember { mutableStateOf<Transaction?>(null) }
 
-    CredTheme(themeMode = themeMode) {
+    MoneeTheme {
         Scaffold(
             floatingActionButton = {
                 OfflineShieldBadge(
@@ -285,14 +273,15 @@ fun HomeScreen(
             )
         }
 
-        // Credit score card — glassmorphism
-        GlassCard(
+        // Credit score card — surface card with circular ring progress indicator
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = MoneeTokens.SpaceMd),
-            borderColor = MoneeTokens.Colors.GlassBorder,
-            background = MoneeTokens.Colors.GlassBackground,
-            shape = MoneeTokens.RadiusLg
+            shape = MoneeTokens.RadiusLg,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(
@@ -300,14 +289,32 @@ fun HomeScreen(
                     style = MoneeTokens.Typography.Caption
                 )
                 Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
-                Text(
-                    text = "$scoreValue",
-                    style = TextStyle(
-                        fontSize = 56.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(100.dp)
+                            .aspectRatio(1f)
+                            .border(
+                                6.dp,
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                                CircleShape
+                            )
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "$scoreValue",
+                            style = TextStyle(
+                                fontSize = 44.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(MoneeTokens.SpaceXs))
                 Text(
                     text = when {
@@ -330,11 +337,12 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GlassCard(
+            Card(
                 modifier = Modifier.weight(1f),
-                borderColor = MoneeTokens.Colors.GlassBorder,
-                background = MoneeTokens.Colors.GlassBackground,
-                shape = MoneeTokens.RadiusMd
+                shape = MoneeTokens.RadiusMd,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
             ) {
                 Column(modifier = Modifier.padding(MoneeTokens.SpaceMd)) {
                     Text(
@@ -350,11 +358,12 @@ fun HomeScreen(
                 }
             }
             Spacer(modifier = Modifier.width(MoneeTokens.SpaceSm))
-            GlassCard(
+            Card(
                 modifier = Modifier.weight(1f),
-                borderColor = MoneeTokens.Colors.GlassBorder,
-                background = MoneeTokens.Colors.GlassBackground,
-                shape = MoneeTokens.RadiusMd
+                shape = MoneeTokens.RadiusMd,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
             ) {
                 Column(modifier = Modifier.padding(MoneeTokens.SpaceMd)) {
                     Text(

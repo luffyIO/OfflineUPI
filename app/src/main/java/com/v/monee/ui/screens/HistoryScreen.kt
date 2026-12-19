@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v.monee.data.*
 import com.v.monee.receipt.ReceiptManager
-import com.v.monee.ui.theme.UberColors
+import com.v.monee.ui.theme.MoneeColors
 import com.v.monee.utils.formatCurrency
 import com.v.monee.utils.formatDayHeader
 import com.v.monee.utils.formatRelativeTime
@@ -281,7 +281,7 @@ private fun TransactionDetailSheet(
             text = "${if (transaction.type == TransactionType.PAYMENT) "-" else "+"}${formatCurrency(transaction.amount)}",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = if (transaction.type == TransactionType.PAYMENT) UberColors.Error else UberColors.Success
+            color = if (transaction.type == TransactionType.PAYMENT) MoneeColors.Error else MoneeColors.Success
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -359,10 +359,10 @@ private fun DetailRow(label: String, value: String) {
 @Composable
 private fun StatusBadge(status: TransactionStatus) {
     val (bg, fg, label) = when (status) {
-        TransactionStatus.SUCCESS -> Triple(UberColors.Success.copy(alpha = 0.15f), UberColors.Success, "SUCCESS")
-        TransactionStatus.FAILED -> Triple(UberColors.Error.copy(alpha = 0.15f), UberColors.Error, "FAILED")
-        TransactionStatus.PENDING -> Triple(Color(0xFFD97706).copy(alpha = 0.15f), Color(0xFFD97706), "PENDING")
-        else -> Triple(Color(0xFFD97706).copy(alpha = 0.15f), Color(0xFFD97706), status.name)
+        TransactionStatus.SUCCESS -> Triple(MoneeColors.Success.copy(alpha = 0.15f), MoneeColors.Success, "SUCCESS")
+        TransactionStatus.FAILED -> Triple(MoneeColors.Error.copy(alpha = 0.15f), MoneeColors.Error, "FAILED")
+        TransactionStatus.PENDING -> Triple(MoneeColors.Warning.copy(alpha = 0.15f), MoneeColors.Warning, "PENDING")
+        else -> Triple(MoneeColors.Warning.copy(alpha = 0.15f), MoneeColors.Warning, status.name)
     }
 
     Box(
@@ -427,9 +427,9 @@ private fun TransactionItem(
                     .size(44.dp)
                     .background(
                         color = when {
-                            failed -> UberColors.Error.copy(alpha = 0.1f)
+                            failed -> MoneeColors.Error.copy(alpha = 0.1f)
                             isPayment -> MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                            else -> UberColors.Success.copy(alpha = 0.1f)
+                            else -> MoneeColors.Success.copy(alpha = 0.1f)
                         },
                         shape = RoundedCornerShape(8.dp)
                     ),
@@ -443,9 +443,9 @@ private fun TransactionItem(
                     },
                     contentDescription = null,
                     tint = when {
-                        failed -> UberColors.Error
+                        failed -> MoneeColors.Error
                         isPayment -> MaterialTheme.colorScheme.primary
-                        else -> UberColors.Success
+                        else -> MoneeColors.Success
                     },
                     modifier = Modifier.size(24.dp)
                 )
@@ -488,9 +488,9 @@ private fun TransactionItem(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = when {
-                        failed -> UberColors.Error
+                        failed -> MoneeColors.Error
                         isPayment -> MaterialTheme.colorScheme.onSurface
-                        else -> UberColors.Success
+                        else -> MoneeColors.Success
                     }
                 )
                 Spacer(modifier = Modifier.height(2.dp))

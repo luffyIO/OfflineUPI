@@ -23,8 +23,7 @@ import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.screens.AppLockScreen
 import com.v.monee.ui.screens.AppNavigation
 import com.v.monee.ui.screens.OnboardingScreen
-import com.v.monee.ui.theme.CredThemeMode
-import com.v.monee.ui.theme.CredTheme
+import com.v.monee.ui.theme.MoneeTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -88,9 +87,7 @@ class MainActivity : ComponentActivity() {
 
     private fun initializeApp() {
         setContent {
-                CredTheme(
-                    themeMode = CredThemeMode.DARK
-                ) {
+                MoneeTheme {
                     AppBootstrapper(
                         securityManager = securityManager,
                         repository = repository,

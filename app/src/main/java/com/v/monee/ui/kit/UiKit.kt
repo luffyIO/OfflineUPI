@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.v.monee.ui.theme.GenZColors
 import kotlinx.coroutines.launch
 
 /*────────────────────────────────────────────────────────────
@@ -194,7 +193,7 @@ fun MoneePrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     icon: ImageVector? = null,
-    gradientColors: List<Color> = listOf(GenZColors.FaveMagenta, GenZColors.FavePurple),
+    gradientColors: List<Color> = MoneeTokens.Colors.GoldGradientColors,
     height: Dp = 56.dp
 ) {
     Box(

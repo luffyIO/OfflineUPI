@@ -31,7 +31,6 @@ import com.v.monee.R
 import com.v.monee.data.AppRepository
 import com.v.monee.receipt.ReceiptManager
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
-import com.v.monee.ui.theme.CredThemeMode
 import com.v.monee.ui.kit.MoneePrimaryButton
 import com.v.monee.ui.kit.MoneeSecondaryButton
 import com.v.monee.ui.kit.MoneeEmptyState
@@ -97,38 +96,6 @@ fun SettingsScreen(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        // Appearance Section
-        SettingsSection(title = "Appearance") {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Theme",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CredThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = appState.themeMode == mode,
-                            onClick = { appState.onThemeModeChange(mode) },
-                            label = { Text(mode.label) },
-                            leadingIcon = if (appState.themeMode == mode) {
-                                { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(16.dp)) }
-                            } else null
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         // Privacy Section
         SettingsSection(title = "Privacy") {

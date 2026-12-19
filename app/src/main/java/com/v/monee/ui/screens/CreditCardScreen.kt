@@ -31,7 +31,6 @@ import com.v.monee.data.CreditCardEntity
 import com.v.monee.data.CardType
 import com.v.monee.data.CoinTransactionType
 import com.v.monee.ui.kit.*
-import com.v.monee.ui.theme.GenZColors
 import kotlinx.coroutines.launch
 
 /**
@@ -361,6 +360,12 @@ private fun CreditCardItem(
                 text = "Due ${card.dueDate}th",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            GradientPrimaryButton(
+                text = "Pay",
+                onClick = { onPay() },
+                modifier = Modifier.width(72.dp).height(40.dp)
             )
         }
     }

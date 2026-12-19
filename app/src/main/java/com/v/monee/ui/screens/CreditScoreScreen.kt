@@ -32,6 +32,7 @@ import com.v.monee.data.CreditBureau
 import com.v.monee.data.CreditScoreEntity
 import com.v.monee.data.ScoreCategory
 import com.v.monee.ui.kit.*
+import com.v.monee.ui.theme.MoneeColors
 import kotlinx.coroutines.launch
 
 /**
@@ -190,13 +191,13 @@ fun CreditScoreScreen(
                             text = if (change >= 0) "+$change" else "$change",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (change >= 0) Color(0xFF2ED573) else MaterialTheme.colorScheme.error
+                            color = if (change >= 0) MoneeColors.Success else MaterialTheme.colorScheme.error
                         )
                     }
                     Icon(
                         imageVector = if (change >= 0) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
                         contentDescription = null,
-                        tint = if (change >= 0) Color(0xFF2ED573) else MaterialTheme.colorScheme.error,
+                        tint = if (change >= 0) MoneeColors.Success else MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -255,7 +256,7 @@ fun CreditScoreScreen(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF2ED573),
+                            tint = MoneeColors.Success,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))

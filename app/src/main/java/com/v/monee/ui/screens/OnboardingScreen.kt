@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v.monee.security.SecurityManager as MoneeSecurityManager
 import com.v.monee.ui.kit.*
+import com.v.monee.ui.theme.MoneeColors
 import kotlinx.coroutines.launch
 
 /** First-run onboarding — explains offline UPI *99#, SIM requirement,
@@ -52,21 +53,21 @@ fun OnboardingScreen(
             subtitle = "Even with zero internet.",
             body = "Monee uses NPCI's *99# USSD service over the cellular voice network. Payments work where data drops out.",
             icon = Icons.Default.WifiOff,
-            color = Color(0xFFFF0055)
+            color = MoneeColors.Gold
         ),
         OnboardingSlide(
             title = "Offline by design.",
             subtitle = "No internet permission.",
             body = "Payments run over the *99# USSD voice channel. No network socket is ever opened by this app.",
             icon = Icons.Default.Security,
-            color = Color(0xFF7000FF)
+            color = MoneeColors.RoyalBlue
         ),
         OnboardingSlide(
             title = "Set your PIN.",
             subtitle = "Protect your payments.",
             body = "PIN is hashed with PBKDF2 (120k iterations) and stored on this device only. Required before every payment.",
             icon = Icons.Default.Lock,
-            color = Color(0xFF00D2FF)
+            color = MoneeColors.Gold
         )
     )
 
@@ -167,14 +168,10 @@ fun OnboardingScreen(
             ) {
                 OutlinedTextField(
                     value = pin,
-                    onValueChange = { 
+                    onValueChange = {
                         val digits = it.filter { it.isDigit() }
                         pin = digits.take(4)
-                        if (digits.length > 4) {
-                            pinError = "PIN must be exactly 4 digits"
-                        } else {
-                            pinError = ""
-                        }
+                        pinError = if (digits.length > 4) "PIN must be exactly 4 digits" else ""
                     },
                     label = { Text("Enter 4-digit PIN") },
                     singleLine = true,
